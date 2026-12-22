@@ -7,11 +7,12 @@ import { analyzeListing, keyStats, notes, offerText, verdictFor } from "@/lib/de
 import type { Assumptions } from "@/lib/deal/assumptions";
 import { flipBreakdown, rentalBreakdown, type Section } from "@/lib/deal/breakdown";
 import { pct, usd } from "@/lib/deal/format";
+import { shadeFor } from "@/lib/deal/shade";
 import type { Listing, Strategy } from "@/lib/deal/types";
-import { StarButton } from "./StarButton";
+import { ChipFace, VERDICT_LABEL } from "./ChipFace";
+import { SaveButton } from "./SaveButton";
 import { useAssumptions } from "./useAssumptions";
 import { useUrlParams } from "./useUrlParams";
-import { VerdictPill } from "./VerdictPill";
 
 type Props = { listing: Listing; initialShortlisted: boolean; initialAssumptions: Assumptions };
 
@@ -43,7 +44,6 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
   const flip = strategy === "flip";
   const changed = repairs !== 0 || (flip ? arv !== 0 : rent !== 0);
   const verdict = verdictFor(base, strategy);
-  const newVerdict = verdictFor(adjusted, strategy);
   const offer = offerText(base, strategy);
   const newOffer = offerText(adjusted, strategy);
   const target = flip
@@ -82,17 +82,31 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
         ← Back to deals
       </Link>
 
-      <div className="mt-1 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{l.address}</h1>
-          <p className="text-sm text-muted">{l.city}, {l.state} {l.zip}</p>
-          <p className="text-sm text-muted">{facts.join(" · ")}</p>
-          {l.list_price !== null && <p className="mt-1 font-medium">{usd(l.list_price)} asking</p>}
+      <div className="mt-1 bg-surface shadow-chip">
+        <ChipFace
+          analysis={base}
+          strategy={strategy}
+          assumptions={assumptions}
+          action={<SaveButton address={l.address} on={saved} shade={shadeFor(base, strategy, assumptions)} onToggle={toggle} />}
+        />
+        <div className="px-4 pt-3 pb-4">
+          <h1 className="text-2xl leading-tight font-extrabold">{l.address}</h1>
+          <p className="text-sm text-muted">{l.city}, {l.state} {l.zip}. {facts.join(", ")}</p>
+          <dl className="mt-3 flex flex-wrap gap-x-7 gap-y-1">
+            {[
+              { label: "Asking", value: l.list_price === null ? "?" : usd(l.list_price) },
+              ...keyStats(base, strategy).slice(0, 1),
+            ].map((s) => (
+              <div key={s.label}>
+                <dt className="text-xs text-muted">{s.label}</dt>
+                <dd className="text-2xl leading-tight font-bold tabular-nums">{s.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <StarButton address={l.address} on={saved} onToggle={toggle} />
       </div>
       {error && (
-        <p role="alert" className="mt-2 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">
+        <p role="alert" className="mt-2 bg-warn-bg px-3 py-2 text-sm text-warn">
           Couldn&apos;t save that change. Please try again.
         </p>
       )}
@@ -105,30 +119,22 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
               key={s}
               aria-pressed={strategy === s}
               onClick={() => setParam("strategy", s === "rental" ? s : null)}
-              className={`flex flex-wrap items-center justify-between gap-1 rounded-xl border bg-surface px-3 py-3 text-sm font-medium ${
-                strategy === s ? "border-text" : "border-border text-muted"
+              className={`min-h-12 border-b-4 bg-surface px-3 py-2 text-left ${
+                strategy === s ? "border-accent font-bold" : "border-transparent text-muted"
               }`}
             >
               {s === "flip" ? "Flip" : "Rent"}
-              {v && <VerdictPill verdict={v} />}
+              {v && `: ${VERDICT_LABEL[v]}`}
             </button>
           );
         })}
       </div>
 
-      <section className="mt-3 rounded-xl border border-border bg-surface p-4">
-        <div className="flex flex-wrap gap-x-8 gap-y-2">
-          {keyStats(base, strategy).map((s) => (
-            <div key={s.label}>
-              <div className="text-xs text-muted">{s.label}</div>
-              <div className="text-2xl font-semibold tabular-nums">{s.value}</div>
-            </div>
-          ))}
-        </div>
+      <section className="mt-3 bg-surface p-4 shadow-chip">
         {offer && (
-          <div className="mt-3 border-t border-border pt-3">
-            <h2 className="text-xs text-muted">What to offer</h2>
-            <p className="font-medium">{offer}</p>
+          <div>
+            <h2 className="font-extrabold">What to offer</h2>
+            <p className="mt-1 text-lg leading-snug font-semibold">{offer}</p>
             {base.offer[strategy] !== 0 && (
               <p className="text-xs text-muted">The highest price that still {target}. Check the estimates before you offer.</p>
             )}
@@ -140,7 +146,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
         {base.flags.map((f) => (
           <p
             key={f.message}
-            className={`mt-2 text-sm ${f.level === "warning" ? "rounded-lg bg-warn-bg px-3 py-2 text-warn" : "text-muted"}`}
+            className={`mt-2 text-sm ${f.level === "warning" ? "bg-warn-bg px-3 py-2 text-warn" : "text-muted"}`}
           >
             {f.message}
           </p>
@@ -148,9 +154,9 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
       </section>
 
       {verdict && (
-        <section className="mt-3 rounded-xl border border-border bg-surface p-4">
+        <section className="mt-3 bg-surface p-4 shadow-chip">
           <div className="flex items-center justify-between">
-            <h2 className="font-semibold">What if the estimates are wrong?</h2>
+            <h2 className="font-extrabold">What if the estimates are wrong?</h2>
             {changed && (
               <button
                 onClick={() => { setRepairs(0); setArv(0); setRent(0); }}
@@ -166,21 +172,19 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
           ) : (
             <Slider label="Monthly rent" value={rent} min={-30} max={10} onChange={setRent} dollars={scale(l.rent_estimate_monthly, rent)} />
           )}
-          {changed && newVerdict && (
-            <div aria-live="polite" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 text-sm">
-              <VerdictPill verdict={newVerdict} />
-              {keyStats(adjusted, strategy).map((s) => (
-                <span key={s.label}>{s.label} <strong className="tabular-nums">{s.value}</strong></span>
-              ))}
-              {newOffer && <p className="w-full font-medium">{newOffer}</p>}
-            </div>
-          )}
+          <div className="-mx-4 mt-4 -mb-4">
+            <ChipFace analysis={adjusted} strategy={strategy} assumptions={assumptions} live />
+            <p className="px-4 py-3 text-sm">
+              {keyStats(adjusted, strategy).slice(0, 1).map((k) => <span key={k.label}>{k.label} <b className="tabular-nums">{k.value}</b>. </span>)}
+              {newOffer && <b>{newOffer}.</b>}
+            </p>
+          </div>
         </section>
       )}
 
       {sections.length > 0 && (
-        <section className="mt-3 rounded-xl border border-border bg-surface p-4">
-          <h2 className="font-semibold">The math{changed && " with your changes"}</h2>
+        <section className="mt-3 bg-surface p-4 shadow-chip">
+          <h2 className="font-extrabold">The math{changed && " with your changes"}</h2>
           {sections.map((s) => (
             <div key={s.title} className="mt-4">
               <h3 className="text-sm font-medium text-muted">{s.title}</h3>

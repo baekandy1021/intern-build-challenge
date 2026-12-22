@@ -4,6 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { setShortlisted } from "@/app/actions";
 import { analyzeListing, rankListings, verdictFor } from "@/lib/deal/analyze";
 import type { Assumptions } from "@/lib/deal/assumptions";
+import { shadeFor } from "@/lib/deal/shade";
 import type { Listing, Strategy, Verdict } from "@/lib/deal/types";
 import { AssumptionsPanel } from "./AssumptionsPanel";
 import { CompareTable } from "./CompareTable";
@@ -19,7 +20,7 @@ type Props = {
   initialAssumptions: Assumptions;
 };
 
-const SELECT = "min-w-0 rounded-lg border border-border bg-surface px-3 py-2.5 text-base sm:text-sm";
+const SELECT = "min-w-0 border border-border bg-surface px-3 py-2.5 text-base sm:text-sm";
 const PRICE_CAPS = [100_000, 150_000, 200_000, 250_000, 300_000, 400_000];
 
 export function DealBoard({ listings, initialShortlist, initialAssumptions }: Props) {
@@ -94,18 +95,18 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur">
-        <div className="mx-auto max-w-3xl px-4 pt-4 pb-3">
+      <header className="sticky top-0 z-10 bg-bg">
+        <div className="mx-auto max-w-5xl px-4 pt-4">
           <div className="flex items-center justify-between gap-3">
-            <h1 className="text-lg font-semibold tracking-tight">Deal Triage</h1>
-            <div role="group" aria-label="Strategy" className="flex rounded-lg border border-border bg-surface p-0.5 text-sm">
+            <h1 className="text-2xl font-extrabold tracking-tight">Deal Triage</h1>
+            <div role="group" aria-label="Strategy" className="flex gap-4 text-lg">
               {(["flip", "rental"] as const).map((s) => (
                 <button
                   key={s}
                   aria-pressed={strategy === s}
                   onClick={() => setParam("strategy", s === "rental" ? s : null)}
-                  className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
-                    strategy === s ? "bg-text text-bg" : "text-muted hover:text-text"
+                  className={`min-h-11 border-b-4 px-1 ${
+                    strategy === s ? "border-accent font-bold" : "border-transparent text-muted hover:text-text"
                   }`}
                 >
                   {s === "flip" ? "Flip" : "Rent"}
@@ -113,22 +114,14 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
               ))}
             </div>
           </div>
-
-          <p className="mt-2 text-sm text-muted">
-            For {strategy === "flip" ? "flipping" : "renting out"}:{" "}
-            <span className="font-medium text-good">{counts.strong} worth a look</span>,{" "}
-            <span className="font-medium text-maybe">{counts.ok} maybe</span>, {counts.pass} skip
-            {counts.unknown > 0 && `, ${counts.unknown} missing data`}.
-          </p>
-
-          <nav aria-label="Filter" className="-mx-1 mt-3 flex gap-1 overflow-x-auto text-sm">
+          <nav aria-label="Filter" className="flex gap-5 border-b border-border text-sm">
             {tabs.map((t) => (
               <button
                 key={t.id}
                 onClick={() => setParam("view", t.id === "top" ? null : t.id)}
                 aria-current={view === t.id ? "page" : undefined}
-                className={`shrink-0 rounded-full px-3 py-1.5 font-medium transition-colors ${
-                  view === t.id ? "bg-accent text-bg" : "text-muted hover:bg-surface hover:text-text"
+                className={`-mb-px min-h-11 shrink-0 border-b-2 ${
+                  view === t.id ? "border-text font-bold" : "border-transparent text-muted hover:text-text"
                 }`}
               >
                 {t.label}
@@ -138,16 +131,29 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-4">
+      <main className="mx-auto max-w-5xl px-4 py-4">
         {error && (
-          <p role="alert" className="mb-3 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">
+          <p role="alert" className="mb-3 bg-warn-bg px-3 py-2 text-sm text-warn">
             {error}
           </p>
         )}
 
         {view === "shortlist" ? (
-          saved.length >= 2 && <CompareTable houses={saved} strategy={strategy} query={query} />
+          saved.length >= 2 && (
+            <CompareTable houses={saved} strategy={strategy} assumptions={assumptions} query={query} />
+          )
         ) : (
+          <>
+          <div aria-hidden className="flex h-10">
+            {pool.map((x) => (
+              <i key={x.listing.id} className="flex-1" style={{ background: shadeFor(x, strategy, assumptions).background }} />
+            ))}
+          </div>
+          <p className="mt-2 mb-4 text-sm">
+            <b>{counts.strong}</b> worth a look, <b>{counts.ok}</b> maybe, <b>{counts.pass}</b> skip
+            {counts.unknown > 0 && <>, <b>{counts.unknown}</b> missing data</>}.{" "}
+            <span className="text-muted">Deeper green means a {strategy === "flip" ? "bigger cushion" : "better return"}.</span>
+          </p>
           <div className="mb-3 grid grid-cols-2 gap-2">
             <select
               aria-label="City"
@@ -168,6 +174,7 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
               {PRICE_CAPS.map((p) => <option key={p} value={p}>Up to ${p / 1000}k</option>)}
             </select>
           </div>
+          </>
         )}
 
         <AssumptionsPanel assumptions={assumptions} strategy={strategy} onChange={saveAssumptions} />
@@ -175,16 +182,17 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
         {visible.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted">
             {view === "shortlist"
-              ? "Nothing saved yet. Tap the star on a house to add it to your shortlist."
+              ? "Nothing saved yet. Tap Save on a house to add it to your shortlist."
               : "No houses match. Try another city or price, or look in All."}
           </p>
         ) : (
-          <ol className="flex flex-col gap-3">
+          <ol className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((x) => (
               <li key={x.listing.id}>
                 <DealCard
                   analysis={x}
                   strategy={strategy}
+                  assumptions={assumptions}
                   query={query}
                   rank={ranked.indexOf(x) + 1}
                   shortlisted={shortlist.has(x.listing.id)}

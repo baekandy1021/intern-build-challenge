@@ -15,7 +15,7 @@ export function AssumptionsPanel({ assumptions, strategy, onChange }: Props) {
   const changed = serialize(assumptions) !== "{}";
 
   return (
-    <details className="mb-3 rounded-xl border border-border bg-surface text-sm">
+    <details className="mb-5 border border-border bg-surface text-sm">
       <summary className="cursor-pointer px-4 py-3 font-medium">
         Assumptions {changed && <span className="text-accent">(edited)</span>}
       </summary>
@@ -72,7 +72,7 @@ function NumberField({ field: f, value, onChange }: { field: Field; value: numbe
               if (inRange(f, v)) onChange(v);
             }}
             onBlur={() => setDraft(null)}
-            className={`w-20 rounded-md border bg-bg px-2 py-1.5 text-right text-base text-text tabular-nums ${
+            className={`w-20 border bg-bg px-2 py-1.5 text-right text-base text-text tabular-nums ${
               invalid ? "border-warn" : "border-border"
             }`}
           />

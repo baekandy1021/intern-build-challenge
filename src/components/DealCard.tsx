@@ -1,24 +1,27 @@
 import Link from "next/link";
-import { keyStats, notes, offerText, verdictFor, type ListingAnalysis } from "@/lib/deal/analyze";
+import { keyStats, notes, type ListingAnalysis } from "@/lib/deal/analyze";
+import type { Assumptions } from "@/lib/deal/assumptions";
 import { usd } from "@/lib/deal/format";
+import { shadeFor } from "@/lib/deal/shade";
 import type { Strategy } from "@/lib/deal/types";
-import { StarButton } from "./StarButton";
-import { VerdictPill } from "./VerdictPill";
+import { ChipFace } from "./ChipFace";
+import { SaveButton } from "./SaveButton";
 
 type Props = {
   analysis: ListingAnalysis;
   strategy: Strategy;
+  assumptions: Assumptions;
   query: string; // keeps strategy and filters when opening a house
   rank: number;
   shortlisted: boolean;
   onToggleShortlist: () => void;
 };
 
-export function DealCard({ analysis: x, strategy, query, rank, shortlisted, onToggleShortlist }: Props) {
+export function DealCard({ analysis: x, strategy, assumptions, query, rank, shortlisted, onToggleShortlist }: Props) {
   const l = x.listing;
-  const verdict = verdictFor(x, strategy);
-  const stats = keyStats(x, strategy);
-  const offer = offerText(x, strategy);
+  const href = `/listing/${l.id}${query}`;
+  const offer = x.offer[strategy];
+  const [money] = keyStats(x, strategy); // profit or monthly cash flow; the chip already shows the return
   const warnings = x.flags.filter((f) => f.level === "warning");
   const info = x.flags.filter((f) => f.level === "info");
 
@@ -26,67 +29,61 @@ export function DealCard({ analysis: x, strategy, query, rank, shortlisted, onTo
     l.beds != null && `${l.beds} bd`,
     l.baths != null && `${l.baths} ba`,
     l.sqft != null && `${l.sqft.toLocaleString("en-US")} sq ft`,
-    l.list_price != null && usd(l.list_price),
   ].filter(Boolean);
 
+  const stats = [
+    { label: "Asking", value: l.list_price === null ? "?" : usd(l.list_price) },
+    ...(money ? [money] : []),
+    ...(money && offer !== null ? [{ label: "Offer up to", value: offer ? usd(offer) : "No price" }] : []),
+  ];
+
   return (
-    <article className="rounded-xl border border-border bg-surface p-4">
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 w-7 shrink-0 text-sm font-semibold text-muted tabular-nums">#{rank}</span>
-        <div className="min-w-0 flex-1">
-          <h2 className="truncate font-semibold">
-            <Link href={`/listing/${l.id}${query}`} className="hover:underline">
-              {l.address}
-            </Link>
-          </h2>
-          <p className="text-sm text-muted">
-            {l.city}, {l.state} · {facts.join(" · ")}
-          </p>
-        </div>
-        <StarButton address={l.address} on={shortlisted} onToggle={onToggleShortlist} />
-      </div>
+    <article className="bg-surface shadow-chip">
+      <ChipFace
+        analysis={x}
+        strategy={strategy}
+        assumptions={assumptions}
+        prefix={`#${rank}`}
+        action={
+          <SaveButton
+            address={l.address}
+            on={shortlisted}
+            shade={shadeFor(x, strategy, assumptions)}
+            onToggle={onToggleShortlist}
+          />
+        }
+      />
+      <div className="px-4 pt-3 pb-2">
+        <h2 className="text-xl leading-tight font-extrabold">
+          <Link href={href} className="hover:underline">{l.address}</Link>
+        </h2>
+        <p className="text-sm text-muted">{l.city}, {l.state}. {facts.join(", ")}</p>
 
-      <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2 pl-10">
-        {verdict && (
-          <VerdictPill verdict={verdict} />
-        )}
-        {stats.map((s) => (
-          <div key={s.label}>
-            <div className="text-xs text-muted">{s.label}</div>
-            <div className="text-lg font-semibold tabular-nums">{s.value}</div>
-          </div>
-        ))}
-      </div>
-
-      {offer && <p className="mt-2 pl-10 text-sm font-medium">{offer}</p>}
-      <ul className="mt-1 space-y-0.5 pl-10 text-sm text-muted">
-        {notes(x, strategy).map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ul>
-
-      {warnings.length > 0 && (
-        <ul className="mt-3 ml-10 space-y-1 rounded-lg bg-warn-bg px-3 py-2 text-sm text-warn">
-          {warnings.map((f) => (
-            <li key={f.message} className="flex gap-2">
-              <span aria-hidden>⚠</span>
-              <span>{f.message}</span>
-            </li>
+        <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 sm:gap-x-3.5">
+          {stats.map((s) => (
+            <div key={s.label}>
+              <dt className="text-xs text-muted">{s.label}</dt>
+              <dd className="text-lg leading-tight font-bold tabular-nums">{s.value}</dd>
+            </div>
           ))}
-        </ul>
-      )}
+        </dl>
 
-      {info.length > 0 && (
-        <p className="mt-2 pl-10 text-xs text-muted">{info.map((f) => f.message).join(" ")}</p>
-      )}
-
-      <Link
-        href={`/listing/${l.id}${query}`}
-        aria-label={`See the math for ${l.address}`}
-        className="mt-2 ml-10 inline-block py-2 text-sm font-medium text-accent hover:underline"
-      >
-        See the math →
-      </Link>
+        {warnings.map((f) => (
+          <p key={f.message} className="mt-2 border-l-4 border-maybe-bg pl-3 text-sm font-semibold">
+            <span className="text-warn">Check first:</span> {f.message}
+          </p>
+        ))}
+        <p className="mt-2 text-sm text-muted">
+          {[...notes(x, strategy).map((n) => `${n}.`), ...info.map((f) => f.message)].join(" ")}
+        </p>
+        <Link
+          href={href}
+          aria-label={`See the math for ${l.address}`}
+          className="inline-block py-2.5 text-sm font-bold text-accent underline underline-offset-4"
+        >
+          See the math
+        </Link>
+      </div>
     </article>
   );
 }

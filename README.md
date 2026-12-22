@@ -16,15 +16,16 @@ Maya gets about 40 listings a week and has 10 minutes to choose 3. Her spreadshe
 2. **Scan the cards.** Each shows the two numbers that decide it, a stress test, and a warning if the listing's data looks wrong. Narrow by city or price.
 3. **Know what to offer.** Every house shows the highest price at which it's still worth a look.
 4. **Open a house.** See every line of the math, and drag sliders to see what happens if the estimates are wrong.
-5. **Star the good ones.** The Shortlist tab compares them side by side until 3 are left.
+5. **Save the good ones.** The Shortlist tab compares them side by side until 3 are left.
 6. **Change the assumptions** (loan rate, fees, vacancy and so on) and everything is ranked again.
 
-**Try this:** open [1525 Hickory Ln](https://andy-baek-intern-build-challenge.vercel.app/listing/P001) and drag "Sale price" down 10%. It goes from "Worth a look" to "Skip".
+**Try this:** open [1525 Hickory Ln](https://andy-baek-intern-build-challenge.vercel.app/listing/P001) and drag "Sale price" down 10%. The paint chip turns from green to grey as it goes from "Worth a look" to "Skip".
 
 ## Key decisions
 
 - **Two rankings, not one score.** Flips rank by cushion, rentals by cash-on-cash return.
 - **An offer price, not only a verdict.** "Skip" at the asking price can be a good deal for less.
+- **Color carries meaning.** Houses look like paint chips: deeper green is a stronger deal, yellow is a maybe, grey is a skip. The verdict is always written too, so color is never the only clue.
 - **Suspicious listings are warned about, not hidden.** Three of the top four flips have data that needs checking.
 - **Missing estimates are never guessed.** The house shows "Can't judge" and goes last.
 
@@ -80,7 +81,7 @@ See the [AI log](docs/AI_LOG.md). Full interaction history: _TODO_
 
 ## Known limitations
 
-- **One shared shortlist.** There are no accounts, so everyone with the link sees and edits the same stars.
+- **One shared shortlist.** There are no accounts, so everyone with the link sees and edits the same saved houses.
 - **No way to add listings in the app.** They come from the seed script.
 - **One property tax rate for every state.** Real rates vary a lot. It can be edited, but not per house.
 - **The warnings are simple rules.** They catch odd listings, not every wrong one.

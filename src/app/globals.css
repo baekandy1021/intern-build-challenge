@@ -1,38 +1,34 @@
 @import "tailwindcss";
 
+/* Paint-chip look. The chip colors themselves are data, and live in lib/deal/shade.ts. */
 :root {
-  --bg: #f6f6f4;
+  color-scheme: light;
+  --bg: #eef1ef;
   --surface: #ffffff;
-  --text: #1a1a1a;
-  --muted: #6b6b66;
-  --border: #e4e3df;
-  --accent: #1f4fd1;
-  --good: #137a3d;
-  --good-bg: #e6f4ea;
-  --maybe: #8a5a00;
-  --maybe-bg: #fdf3dc;
-  --bad: #5f5f5a;
-  --bad-bg: #ececea;
-  --warn: #9a4a00;
-  --warn-bg: #fff4e5;
+  --text: #14231c;
+  --muted: #4c5a52;
+  --border: #ccd4cf;
+  --accent: #07563a;
+  --good: #07563a;
+  --maybe-bg: #f0c04a;
+  --warn: #7a4d00;
+  --warn-bg: #fdf0cf;
+  --chip-shadow: 0 1px 2px #14231c33, 0 5px 14px #14231c1c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121212;
-    --surface: #1c1c1c;
-    --text: #ececea;
-    --muted: #a0a09a;
-    --border: #2e2e2c;
-    --accent: #7ea2ff;
-    --good: #6fd394;
-    --good-bg: #16301f;
-    --maybe: #f0c060;
-    --maybe-bg: #33280f;
-    --bad: #a0a09a;
-    --bad-bg: #262624;
-    --warn: #ffb066;
-    --warn-bg: #33220f;
+    color-scheme: dark;
+    --bg: #101613;
+    --surface: #1b231f;
+    --text: #edf2ef;
+    --muted: #a9b6af;
+    --border: #35413b;
+    --accent: #8fd3b1;
+    --good: #8fd3b1;
+    --warn: #f3cb68;
+    --warn-bg: #33290f;
+    --chip-shadow: none;
   }
 }
 
@@ -44,19 +40,25 @@
   --color-border: var(--border);
   --color-accent: var(--accent);
   --color-good: var(--good);
-  --color-good-bg: var(--good-bg);
-  --color-maybe: var(--maybe);
   --color-maybe-bg: var(--maybe-bg);
-  --color-bad: var(--bad);
-  --color-bad-bg: var(--bad-bg);
   --color-warn: var(--warn);
   --color-warn-bg: var(--warn-bg);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --shadow-chip: var(--chip-shadow);
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+button,
+summary,
+select {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
