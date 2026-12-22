@@ -41,6 +41,16 @@ Every number here is a default in [`src/lib/deal/assumptions.ts`](../src/lib/dea
 - **Cash-on-cash** = cash flow ÷ cash invested = 15.8%. **This is what rentals are ranked by.**
 - **Verdict**: strong at 10%+, ok at 5–10%, pass below 5%, and always pass if it loses money each month.
 
+## What to offer
+
+The highest price that still makes a house "Worth a look". It uses the same formulas, solved for price, and rounds down to $100.
+
+- **Flip:** (ARV − selling fees − 15% cushion − repairs) ÷ 1.08. Each $1 of price costs $1.08 once buying fees and holding costs are added.
+  For P001: ($254,000 − $20,320 − $38,100 − $25,000) ÷ 1.08 = $157,944, so **$157,900**.
+- **Rental:** the price at which cash-on-cash return is exactly 10%. A lower price also lowers the loan, tax and cash needed, so all three are included.
+
+This is the app's main answer. The 70% rule is shown in the math as a rougher cross-check. It gives a lower price because it leaves more room for costs and profit.
+
 ## Stress test
 
 Every listing is re-run with repairs 20% higher. A deal that only works if repairs come in exactly on estimate is a weak deal.

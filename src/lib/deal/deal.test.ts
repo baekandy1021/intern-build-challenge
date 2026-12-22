@@ -154,7 +154,7 @@ describe("ranking", () => {
     expect(reasons(x, "flip")).toEqual([
       "$40,200 profit after all costs",
       "15.8% cushion if it sells for less than expected",
-      "Asking is $3,200 over the 70% rule (max offer $152,800)",
+      "Worth a look up to $157,900 (asking leaves $1,900 of room)",
       "Still makes $35,200 if repairs cost 20% more",
     ]);
   });

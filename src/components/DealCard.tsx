@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { keyStats, notes, verdictFor, type ListingAnalysis } from "@/lib/deal/analyze";
+import { keyStats, notes, offerText, verdictFor, type ListingAnalysis } from "@/lib/deal/analyze";
 import { usd } from "@/lib/deal/format";
 import type { Strategy } from "@/lib/deal/types";
 import { StarButton } from "./StarButton";
@@ -18,6 +18,7 @@ export function DealCard({ analysis: x, strategy, query, rank, shortlisted, onTo
   const l = x.listing;
   const verdict = verdictFor(x, strategy);
   const stats = keyStats(x, strategy);
+  const offer = offerText(x, strategy);
   const warnings = x.flags.filter((f) => f.level === "warning");
   const info = x.flags.filter((f) => f.level === "info");
 
@@ -57,7 +58,8 @@ export function DealCard({ analysis: x, strategy, query, rank, shortlisted, onTo
         ))}
       </div>
 
-      <ul className="mt-2 space-y-0.5 pl-10 text-sm text-muted">
+      {offer && <p className="mt-2 pl-10 text-sm font-medium">{offer}</p>}
+      <ul className="mt-1 space-y-0.5 pl-10 text-sm text-muted">
         {notes(x, strategy).map((n) => (
           <li key={n}>{n}</li>
         ))}

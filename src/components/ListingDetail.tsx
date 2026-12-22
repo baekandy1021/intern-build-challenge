@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { setShortlisted } from "@/app/actions";
-import { analyzeListing, keyStats, notes, verdictFor } from "@/lib/deal/analyze";
+import { analyzeListing, keyStats, notes, offerText, verdictFor } from "@/lib/deal/analyze";
 import type { Assumptions } from "@/lib/deal/assumptions";
 import { flipBreakdown, rentalBreakdown, type Section } from "@/lib/deal/breakdown";
 import { pct, usd } from "@/lib/deal/format";
@@ -44,6 +44,11 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
   const changed = repairs !== 0 || (flip ? arv !== 0 : rent !== 0);
   const verdict = verdictFor(base, strategy);
   const newVerdict = verdictFor(adjusted, strategy);
+  const offer = offerText(base, strategy);
+  const newOffer = offerText(adjusted, strategy);
+  const target = flip
+    ? `keeps a ${pct(assumptions.flip.strongMargin, 0)} cushion`
+    : `earns ${pct(assumptions.rental.strongCashOnCash, 0)} a year on your own cash`;
 
   const sections: Section[] = flip
     ? adjusted.flip.ok ? flipBreakdown(adjusted.flip, assumptions) : []
@@ -120,7 +125,16 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
             </div>
           ))}
         </div>
-        <ul className="mt-2 space-y-0.5 text-sm text-muted">
+        {offer && (
+          <div className="mt-3 border-t border-border pt-3">
+            <h2 className="text-xs text-muted">What to offer</h2>
+            <p className="font-medium">{offer}</p>
+            {base.offer[strategy] !== 0 && (
+              <p className="text-xs text-muted">The highest price that still {target}. Check the estimates before you offer.</p>
+            )}
+          </div>
+        )}
+        <ul className="mt-3 space-y-0.5 text-sm text-muted">
           {notes(base, strategy).map((n) => <li key={n}>{n}</li>)}
         </ul>
         {base.flags.map((f) => (
@@ -158,6 +172,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
               {keyStats(adjusted, strategy).map((s) => (
                 <span key={s.label}>{s.label} <strong className="tabular-nums">{s.value}</strong></span>
               ))}
+              {newOffer && <p className="w-full font-medium">{newOffer}</p>}
             </div>
           )}
         </section>
@@ -190,6 +205,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
               <>
                 <li>Cushion = {usd(adjusted.flip.profit)} ÷ {usd(adjusted.flip.arv)} sale price = <strong>{pct(adjusted.flip.marginOnArv)}</strong></li>
                 <li>Return on cost = {usd(adjusted.flip.profit)} ÷ {usd(adjusted.flip.totalCost)} = <strong>{pct(adjusted.flip.returnOnCost)}</strong></li>
+                <li>70% rule of thumb = 70% of {usd(adjusted.flip.arv)} − {usd(adjusted.flip.repairs)} repairs = <strong>{usd(adjusted.flip.maxOffer70)}</strong>. A rougher guide than the offer above.</li>
               </>
             )}
             {!flip && adjusted.rental.ok && (

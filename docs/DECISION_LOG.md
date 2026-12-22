@@ -4,7 +4,7 @@
 
 Maya buys houses to flip or rent out. She has 10 minutes to cut about 40 listings to 3, often on her phone. Success is knowing where to look first within 30 seconds, and trusting the reason enough to act on it.
 
-## Five decisions I made
+## Six decisions I made
 
 1. **Decision (product):** Rank separately for flipping and renting, and always show the reasons.
    **Options:** one combined score; one list with a sort menu; a ranking per strategy.
@@ -21,6 +21,9 @@ Maya buys houses to flip or rent out. She has 10 minutes to cut about 40 listing
 5. **Decision (hosting):** Vercel and Supabase, deployed before building any features.
    **Options:** Vercel with Neon; Vercel with Supabase; one server with SQLite.
    **Why:** Both are free at this size and deploy on every push. Deploying first brought out the setup problems while the app was still one page.
+6. **Decision (product):** Show the highest price worth offering.
+   **Options:** judge only the asking price; show the 70% rule; solve our own formulas for price.
+   **Why:** Asking prices are negotiable, so a verdict alone hides good deals. 4082 Ash Ln misses "Worth a look" by about $1,000. The 70% rule ignores the costs Maya can edit, so it's only a cross-check.
 
 ## Assumptions
 

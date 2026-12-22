@@ -1,6 +1,7 @@
 import type { Assumptions } from "./assumptions";
 import { analyzeFlip } from "./flip";
 import { usd, pct } from "./format";
+import { maxOffer } from "./offer";
 import { analyzeRental } from "./rental";
 import type { Flag, FlipResult, Incomplete, Listing, RentalResult, Strategy, Verdict } from "./types";
 import { dataFlags } from "./validate";
@@ -14,6 +15,7 @@ export type ListingAnalysis = {
   rental: RentalResult | Incomplete;
   flipStressed: FlipResult | Incomplete;
   rentalStressed: RentalResult | Incomplete;
+  offer: Record<Strategy, number | null>; // highest price that is still "strong"
   flags: Flag[];
 };
 
@@ -25,6 +27,7 @@ export function analyzeListing(l: Listing, a: Assumptions): ListingAnalysis {
     rental: analyzeRental(l, a),
     flipStressed: analyzeFlip(l, stressed),
     rentalStressed: analyzeRental(l, stressed),
+    offer: { flip: maxOffer(l, "flip", a), rental: maxOffer(l, "rental", a) },
     flags: dataFlags(l),
   };
 }
@@ -62,16 +65,24 @@ export function keyStats(x: ListingAnalysis, strategy: Strategy): KeyStat[] {
   ];
 }
 
-// Supporting notes below the key stats: rules of thumb and the stress test.
+// What to do about the asking price. null when the house can't be judged.
+export function offerText(x: ListingAnalysis, strategy: Strategy): string | null {
+  const offer = x.offer[strategy];
+  const asking = x.listing.list_price;
+  if (offer === null || !verdictFor(x, strategy) || asking === null) return null;
+  if (offer === 0) return "Not worth a look at any price";
+  if (offer >= asking) return `Worth a look up to ${usd(offer)} (asking leaves ${usd(offer - asking)} of room)`;
+  // A tiny gap would round to a confusing "0% below asking".
+  const off = 1 - offer / asking;
+  return `Worth a look at ${usd(offer)} or less (${off < 0.01 ? "just" : pct(off, 0)} below asking)`;
+}
+
+// Supporting notes below the key stats, such as the stress test.
 export function notes(x: ListingAnalysis, strategy: Strategy): string[] {
   if (strategy === "flip") {
     const { flip: f, flipStressed: s } = x;
     if (!f.ok) return [`Can't judge: missing ${f.missing.join(", ")}`];
-    const out = [
-      f.priceVs70 > 0
-        ? `Asking is ${usd(f.priceVs70)} over the 70% rule (max offer ${usd(f.maxOffer70)})`
-        : `Asking is ${usd(-f.priceVs70)} under the 70% rule (max offer ${usd(f.maxOffer70)})`,
-    ];
+    const out: string[] = [];
     if (s.ok) {
       out.push(
         s.profit >= 0
@@ -92,7 +103,8 @@ export function notes(x: ListingAnalysis, strategy: Strategy): string[] {
 
 // All plain-English reasons behind a verdict, most important first.
 export function reasons(x: ListingAnalysis, strategy: Strategy): string[] {
-  return [...keyStats(x, strategy).map((k) => k.sentence), ...notes(x, strategy)];
+  const offer = offerText(x, strategy);
+  return [...keyStats(x, strategy).map((k) => k.sentence), ...(offer ? [offer] : []), ...notes(x, strategy)];
 }
 
 export function verdictFor(x: ListingAnalysis, strategy: Strategy): Verdict | null {

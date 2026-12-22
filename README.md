@@ -14,15 +14,17 @@ Maya gets about 40 listings a week and has 10 minutes to choose 3. Her spreadshe
 
 1. **Pick Flip or Rent.** Houses are ranked for that strategy: "Worth a look", "Maybe" or "Skip". Skips are hidden at first.
 2. **Scan the cards.** Each shows the two numbers that decide it, a stress test, and a warning if the listing's data looks wrong. Narrow by city or price.
-3. **Open a house.** See every line of the math, and drag sliders to see what happens if the estimates are wrong.
-4. **Star the good ones.** The Shortlist tab compares them side by side until 3 are left.
-5. **Change the assumptions** (loan rate, fees, vacancy and so on) and everything is ranked again.
+3. **Know what to offer.** Every house shows the highest price at which it's still worth a look.
+4. **Open a house.** See every line of the math, and drag sliders to see what happens if the estimates are wrong.
+5. **Star the good ones.** The Shortlist tab compares them side by side until 3 are left.
+6. **Change the assumptions** (loan rate, fees, vacancy and so on) and everything is ranked again.
 
 **Try this:** open [1525 Hickory Ln](https://andy-baek-intern-build-challenge.vercel.app/listing/P001) and drag "Sale price" down 10%. It goes from "Worth a look" to "Skip".
 
 ## Key decisions
 
 - **Two rankings, not one score.** Flips rank by cushion, rentals by cash-on-cash return.
+- **An offer price, not only a verdict.** "Skip" at the asking price can be a good deal for less.
 - **Suspicious listings are warned about, not hidden.** Three of the top four flips have data that needs checking.
 - **Missing estimates are never guessed.** The house shows "Can't judge" and goes last.
 
@@ -70,7 +72,7 @@ npm run dev                                   # http://localhost:3000
 npm test
 ```
 
-They cover flip and rental returns against a worked example, the loan payment against standard mortgage tables, missing and bad data, warnings, ranking, comparison, saved assumptions, and that every section of math on screen adds up to its total for all 30 listings.
+They cover flip and rental returns against a worked example, the loan payment against standard mortgage tables, the offer price for every listing, missing and bad data, warnings, ranking, comparison, saved assumptions, and that every section of math on screen adds up to its total for all 30 listings.
 
 ## AI usage
 
