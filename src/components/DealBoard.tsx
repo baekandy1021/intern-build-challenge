@@ -63,7 +63,7 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
     update(on); // show it right away, undo if the save fails
     setError(null);
     startTransition(async () => {
-      const res = await setShortlisted(id, on);
+      const res = await setShortlisted(id, on).catch(() => ({ ok: false }));
       if (!res.ok) {
         update(!on);
         setError("Couldn't save that change. Check your connection and try again.");
@@ -114,7 +114,7 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
                 onClick={() => setView(t.id)}
                 aria-current={view === t.id ? "page" : undefined}
                 className={`shrink-0 rounded-full px-3 py-1.5 font-medium transition-colors ${
-                  view === t.id ? "bg-accent text-white" : "text-muted hover:bg-surface hover:text-text"
+                  view === t.id ? "bg-accent text-bg" : "text-muted hover:bg-surface hover:text-text"
                 }`}
               >
                 {t.label}

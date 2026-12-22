@@ -57,7 +57,7 @@ export function keyStats(x: ListingAnalysis, strategy: Strategy): KeyStat[] {
     {
       label: "Cash-on-cash",
       value: pct(r.cashOnCash),
-      sentence: `${pct(r.cashOnCash)} yearly return on her own cash (cash-on-cash)`,
+      sentence: `${pct(r.cashOnCash)} yearly return on your own cash (cash-on-cash)`,
     },
   ];
 }

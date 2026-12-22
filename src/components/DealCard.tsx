@@ -1,12 +1,9 @@
+import Link from "next/link";
 import { keyStats, notes, verdictFor, type ListingAnalysis } from "@/lib/deal/analyze";
 import { usd } from "@/lib/deal/format";
-import type { Strategy, Verdict } from "@/lib/deal/types";
-
-const VERDICT: Record<Verdict, { label: string; className: string }> = {
-  strong: { label: "Worth a look", className: "bg-good-bg text-good" },
-  ok: { label: "Maybe", className: "bg-maybe-bg text-maybe" },
-  pass: { label: "Skip", className: "bg-bad-bg text-bad" },
-};
+import type { Strategy } from "@/lib/deal/types";
+import { StarButton } from "./StarButton";
+import { VerdictPill } from "./VerdictPill";
 
 type Props = {
   analysis: ListingAnalysis;
@@ -35,28 +32,21 @@ export function DealCard({ analysis: x, strategy, rank, shortlisted, onToggleSho
       <div className="flex items-start gap-3">
         <span className="mt-0.5 w-7 shrink-0 text-sm font-semibold text-muted tabular-nums">#{rank}</span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-semibold">{l.address}</h2>
+          <h2 className="truncate font-semibold">
+            <Link href={`/listing/${l.id}?strategy=${strategy}`} className="hover:underline">
+              {l.address}
+            </Link>
+          </h2>
           <p className="text-sm text-muted">
             {l.city}, {l.state} · {facts.join(" · ")}
           </p>
         </div>
-        <button
-          onClick={onToggleShortlist}
-          aria-pressed={shortlisted}
-          aria-label={shortlisted ? `Remove ${l.address} from shortlist` : `Add ${l.address} to shortlist`}
-          className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-bg"
-        >
-          <svg viewBox="0 0 24 24" className={`h-6 w-6 ${shortlisted ? "fill-maybe stroke-maybe" : "fill-none stroke-muted"}`} strokeWidth="1.8" aria-hidden>
-            <path strokeLinejoin="round" d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6-4.5-4.2 6.1-.8L12 3Z" />
-          </svg>
-        </button>
+        <StarButton address={l.address} on={shortlisted} onToggle={onToggleShortlist} />
       </div>
 
       <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-2 pl-10">
         {verdict && (
-          <span className={`self-center rounded-full px-2.5 py-1 text-xs font-semibold ${VERDICT[verdict].className}`}>
-            {VERDICT[verdict].label}
-          </span>
+          <VerdictPill verdict={verdict} />
         )}
         {stats.map((s) => (
           <div key={s.label}>
@@ -86,6 +76,14 @@ export function DealCard({ analysis: x, strategy, rank, shortlisted, onToggleSho
       {info.length > 0 && (
         <p className="mt-2 pl-10 text-xs text-muted">{info.map((f) => f.message).join(" ")}</p>
       )}
+
+      <Link
+        href={`/listing/${l.id}?strategy=${strategy}`}
+        aria-label={`See the math for ${l.address}`}
+        className="mt-2 ml-10 inline-block py-2 text-sm font-medium text-accent hover:underline"
+      >
+        See the math →
+      </Link>
     </article>
   );
 }

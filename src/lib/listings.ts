@@ -37,6 +37,12 @@ export async function getListings(): Promise<Listing[]> {
   return data.map(toListing);
 }
 
+export async function getListing(id: string): Promise<Listing | null> {
+  const { data, error } = await db().from("listings").select("*").eq("id", id).maybeSingle();
+  if (error) throw new Error(`Could not load listing: ${error.message}`);
+  return data ? toListing(data) : null;
+}
+
 export async function getShortlistIds(): Promise<string[]> {
   const { data, error } = await db().from("shortlist").select("listing_id");
   if (error) throw new Error(`Could not load shortlist: ${error.message}`);

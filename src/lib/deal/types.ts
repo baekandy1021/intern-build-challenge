@@ -52,6 +52,8 @@ export type FlipResult = {
 export type RentalResult = {
   ok: true;
   allInCost: number; // price + repairs
+  repairs: number;
+  buyClosingCosts: number;
   grossRentAnnual: number;
   vacancyLoss: number;
   effectiveIncome: number;

@@ -40,12 +40,15 @@ export function analyzeRental(l: Listing, a: Assumptions): RentalResult | Incomp
   const payment = monthlyPayment(loanAmount, r.interestRate, r.loanYears);
   const annualDebtService = payment * 12;
   const annualCashFlow = noi - annualDebtService;
-  const cashInvested = price * r.downPaymentPct + price * r.buyClosingPct + repairs;
+  const buyClosingCosts = price * r.buyClosingPct;
+  const cashInvested = price * r.downPaymentPct + buyClosingCosts + repairs;
   const cashOnCash = annualCashFlow / cashInvested;
 
   return {
     ok: true,
     allInCost,
+    repairs,
+    buyClosingCosts,
     grossRentAnnual,
     vacancyLoss,
     effectiveIncome,
