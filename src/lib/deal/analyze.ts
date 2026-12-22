@@ -1,0 +1,96 @@
+import type { Assumptions } from "./assumptions";
+import { analyzeFlip } from "./flip";
+import { usd, pct } from "./format";
+import { analyzeRental } from "./rental";
+import type { Flag, FlipResult, Incomplete, Listing, RentalResult, Strategy, Verdict } from "./types";
+import { dataFlags } from "./validate";
+
+// The stress test every listing gets: do the numbers survive repairs running 20% over?
+export const STRESS_OVERRUN = 0.2;
+
+export type ListingAnalysis = {
+  listing: Listing;
+  flip: FlipResult | Incomplete;
+  rental: RentalResult | Incomplete;
+  flipStressed: FlipResult | Incomplete;
+  rentalStressed: RentalResult | Incomplete;
+  flags: Flag[];
+};
+
+export function analyzeListing(l: Listing, a: Assumptions): ListingAnalysis {
+  const stressed = { ...a, repairOverrun: STRESS_OVERRUN };
+  return {
+    listing: l,
+    flip: analyzeFlip(l, a),
+    rental: analyzeRental(l, a),
+    flipStressed: analyzeFlip(l, stressed),
+    rentalStressed: analyzeRental(l, stressed),
+    flags: dataFlags(l),
+  };
+}
+
+// The 2-4 plain-English reasons behind a verdict, most important first.
+export function reasons(x: ListingAnalysis, strategy: Strategy): string[] {
+  return strategy === "flip" ? flipReasons(x) : rentalReasons(x);
+}
+
+function flipReasons({ flip: f, flipStressed: s }: ListingAnalysis): string[] {
+  if (!f.ok) return [`Can't judge: missing ${f.missing.join(", ")}`];
+  const out = [
+    f.profit >= 0 ? `${usd(f.profit)} profit after all costs` : `Loses ${usd(-f.profit)} after all costs`,
+    `${pct(f.marginOnArv)} cushion if it sells for less than expected`,
+    f.priceVs70 > 0
+      ? `Asking is ${usd(f.priceVs70)} over the 70% rule (max offer ${usd(f.maxOffer70)})`
+      : `Asking is ${usd(-f.priceVs70)} under the 70% rule (max offer ${usd(f.maxOffer70)})`,
+  ];
+  if (s.ok) {
+    out.push(
+      s.profit >= 0
+        ? `Still makes ${usd(s.profit)} if repairs cost 20% more`
+        : `Loses money if repairs cost 20% more`,
+    );
+  }
+  return out;
+}
+
+function rentalReasons({ rental: r, rentalStressed: s }: ListingAnalysis): string[] {
+  if (!r.ok) return [`Can't judge: missing ${r.missing.join(", ")}`];
+  const monthly = r.annualCashFlow / 12;
+  const out = [
+    monthly >= 0
+      ? `${usd(monthly)}/month cash flow after the loan payment`
+      : `Loses ${usd(-monthly)}/month after the loan payment`,
+    `${pct(r.cashOnCash)} yearly return on her own cash (cash-on-cash)`,
+    `${pct(r.capRate)} cap rate on price + repairs`,
+  ];
+  if (s.ok && s.cashOnCash < r.cashOnCash) {
+    out.push(`${pct(s.cashOnCash)} cash-on-cash if repairs cost 20% more`);
+  }
+  return out;
+}
+
+export function verdictFor(x: ListingAnalysis, strategy: Strategy): Verdict | null {
+  const res = strategy === "flip" ? x.flip : x.rental;
+  return res.ok ? res.verdict : null;
+}
+
+// The number each strategy ranks by: the flipper's cushion, the landlord's cash return.
+export function rankMetric(x: ListingAnalysis, strategy: Strategy): number | null {
+  if (strategy === "flip") return x.flip.ok ? x.flip.marginOnArv : null;
+  return x.rental.ok ? x.rental.cashOnCash : null;
+}
+
+const TIER: Record<Verdict, number> = { strong: 0, ok: 1, pass: 2 };
+
+// Best first: by verdict, then by the strategy's metric. Listings we can't judge go last.
+export function rankListings(xs: ListingAnalysis[], strategy: Strategy): ListingAnalysis[] {
+  const key = (x: ListingAnalysis) => {
+    const v = verdictFor(x, strategy);
+    return { tier: v ? TIER[v] : 3, metric: rankMetric(x, strategy) ?? -Infinity };
+  };
+  return [...xs].sort((a, b) => {
+    const ka = key(a);
+    const kb = key(b);
+    return ka.tier - kb.tier || kb.metric - ka.metric || a.listing.id.localeCompare(b.listing.id);
+  });
+}
