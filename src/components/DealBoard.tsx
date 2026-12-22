@@ -43,6 +43,7 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
   const [assumptions, saveAssumptions] = useAssumptions(initialAssumptions);
   const [shortlist, setShortlist] = useState(() => new Set(initialShortlist));
   const [error, setError] = useState<string | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [, startTransition] = useTransition();
 
   const analyses = useMemo(
@@ -80,6 +81,12 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
   const empty = groups.every((g) => g.houses.length === 0);
   const filtersOn = [city, maxPrice, hidePending, hideWarnings].filter(Boolean).length;
 
+  // A new plan, list or filter means new results, so start again from the top.
+  function change(key: string, value: string | null) {
+    setParam(key, value);
+    window.scrollTo({ top: 0 });
+  }
+
   function toggleShortlist(id: string) {
     const on = !shortlist.has(id);
     const update = (add: boolean) =>
@@ -102,30 +109,95 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
   }
 
   const tabs: { id: View; label: string }[] = [
-    { id: "top", label: `Top picks (${counts.strong + counts.ok})` },
+    { id: "top", label: `Top (${counts.strong + counts.ok})` },
     { id: "shortlist", label: `Shortlist (${saved.length})` },
     { id: "all", label: `All (${pool.length})` },
   ];
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 bg-bg">
-        <div className="mx-auto max-w-5xl px-4 pt-4">
-          <h1 className="text-2xl font-extrabold tracking-tight">Deal Triage</h1>
-          <nav aria-label="Filter" className="flex gap-5 border-b border-border text-sm">
-            {tabs.map((t) => (
+      <h1 className="mx-auto max-w-5xl px-4 pt-4 text-2xl font-extrabold tracking-tight">Deal Triage</h1>
+
+      {/* Stays in view while scrolling, so it's kept short. */}
+      <header className="sticky top-0 z-20 bg-bg">
+        <div className="mx-auto max-w-5xl px-4 pt-2">
+          <div role="group" aria-label="Your plan" className="grid grid-cols-2">
+            {PLANS.map((p) => (
               <button
-                key={t.id}
-                onClick={() => setParam("view", t.id === "top" ? null : t.id)}
-                aria-current={view === t.id ? "page" : undefined}
-                className={`-mb-px min-h-11 shrink-0 border-b-2 ${
-                  view === t.id ? "border-text font-bold" : "border-transparent text-muted hover:text-text"
+                key={p.id}
+                aria-pressed={strategy === p.id}
+                onClick={() => change("strategy", p.id === "rental" ? p.id : null)}
+                className={`border-2 border-text px-3 py-1.5 text-left leading-tight first:border-r-0 ${
+                  strategy === p.id ? "bg-text text-bg" : "bg-surface"
                 }`}
               >
-                {t.label}
+                <span className="block text-lg leading-tight font-extrabold">{p.name}</span>
+                <span className="text-sm">{p.detail}</span>
               </button>
             ))}
-          </nav>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-b border-border text-sm">
+            <nav aria-label="Lists" className="flex gap-4">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => change("view", t.id === "top" ? null : t.id)}
+                  aria-current={view === t.id ? "page" : undefined}
+                  className={`-mb-px min-h-11 border-b-2 whitespace-nowrap ${
+                    view === t.id ? "border-text font-bold" : "border-transparent text-muted hover:text-text"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </nav>
+            {view !== "shortlist" && (
+              <button
+                aria-expanded={filterOpen}
+                aria-controls="filters"
+                onClick={() => setFilterOpen(!filterOpen)}
+                className="min-h-11 font-bold whitespace-nowrap text-accent"
+              >
+                {filterOpen ? "Close" : filtersOn > 0 ? `Filter (${filtersOn})` : "Filter"}
+              </button>
+            )}
+          </div>
+          {filterOpen && view !== "shortlist" && (
+            <div id="filters" className="grid grid-cols-2 gap-2 border-b border-border py-3">
+            <select
+              aria-label="City"
+              value={city}
+              onChange={(e) => change("city", e.target.value)}
+              className={SELECT}
+            >
+              <option value="">All cities</option>
+              {cities.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <select
+              aria-label="Highest price"
+              value={maxPrice || ""}
+              onChange={(e) => change("max", e.target.value)}
+              className={SELECT}
+            >
+              <option value="">Any price</option>
+              {PRICE_CAPS.map((p) => <option key={p} value={p}>Up to ${p / 1000}k</option>)}
+            </select>
+            {[
+              { key: "available", label: "Hide under contract", on: hidePending },
+              { key: "clean", label: "Hide warnings", on: hideWarnings },
+            ].map((f) => (
+              <label key={f.key} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={f.on}
+                  onChange={(e) => change(f.key, e.target.checked ? "1" : null)}
+                  className="h-5 w-5 shrink-0 accent-accent"
+                />
+                {f.label}
+              </label>
+            ))}
+            </div>
+          )}
         </div>
       </header>
 
@@ -135,22 +207,6 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
             {error}
           </p>
         )}
-
-        <div role="group" aria-label="Your plan" className="mb-4 grid grid-cols-2">
-          {PLANS.map((p) => (
-            <button
-              key={p.id}
-              aria-pressed={strategy === p.id}
-              onClick={() => setParam("strategy", p.id === "rental" ? p.id : null)}
-              className={`border-2 border-text px-3 py-2.5 text-left leading-tight first:border-r-0 ${
-                strategy === p.id ? "bg-text text-bg" : "bg-surface"
-              }`}
-            >
-              <span className="block text-xl font-extrabold">{p.name}</span>
-              <span className="text-sm">{p.detail}</span>
-            </button>
-          ))}
-        </div>
 
         {view === "shortlist" ? (
           saved.length > 0 && (
@@ -175,48 +231,7 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
           </>
         )}
 
-        <div className="mb-5 grid grid-cols-2 items-start gap-2 *:open:col-span-2">
-          {view !== "shortlist" && (
-            <details className="border border-border bg-surface text-sm">
-              <summary className="cursor-pointer px-4 py-3 font-medium">
-                Filter {filtersOn > 0 && <span className="text-accent">({filtersOn} on)</span>}
-              </summary>
-              <div className="grid grid-cols-2 gap-2 border-t border-border p-4">
-            <select
-              aria-label="City"
-              value={city}
-              onChange={(e) => setParam("city", e.target.value)}
-              className={SELECT}
-            >
-              <option value="">All cities</option>
-              {cities.map((c) => <option key={c}>{c}</option>)}
-            </select>
-            <select
-              aria-label="Highest price"
-              value={maxPrice || ""}
-              onChange={(e) => setParam("max", e.target.value)}
-              className={SELECT}
-            >
-              <option value="">Any price</option>
-              {PRICE_CAPS.map((p) => <option key={p} value={p}>Up to ${p / 1000}k</option>)}
-            </select>
-            {[
-              { key: "available", label: "Hide under contract", on: hidePending },
-              { key: "clean", label: "Hide warnings", on: hideWarnings },
-            ].map((f) => (
-              <label key={f.key} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={f.on}
-                  onChange={(e) => setParam(f.key, e.target.checked ? "1" : null)}
-                  className="h-5 w-5 shrink-0 accent-accent"
-                />
-                {f.label}
-              </label>
-            ))}
-              </div>
-            </details>
-          )}
+        <div className="mb-5">
           <AssumptionsPanel assumptions={assumptions} strategy={strategy} onChange={saveAssumptions} />
         </div>
 

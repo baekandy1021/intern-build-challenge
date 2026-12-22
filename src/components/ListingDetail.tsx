@@ -113,7 +113,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
         </p>
       )}
 
-      <div role="group" aria-label="Strategy" className="mt-4 grid grid-cols-2 gap-2">
+      <div role="group" aria-label="Strategy" className="sticky top-0 z-20 -mx-4 mt-2 grid grid-cols-2 gap-2 bg-bg px-4 py-2">
         {(["flip", "rental"] as const).map((s) => {
           const v = verdictFor(base, s);
           return (

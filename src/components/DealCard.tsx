@@ -40,7 +40,7 @@ export function DealCard({ analysis: x, strategy, assumptions, query, tag, short
   ];
 
   return (
-    <article className="bg-surface shadow-chip">
+    <article className="relative bg-surface shadow-chip transition-opacity active:opacity-80">
       <ChipFace
         analysis={x}
         strategy={strategy}
@@ -55,9 +55,15 @@ export function DealCard({ analysis: x, strategy, assumptions, query, tag, short
           />
         }
       />
-      <div className="px-4 pt-3 pb-2">
+      <div className="px-4 pt-3 pb-4">
         <h2 className="text-xl leading-tight font-extrabold">
-          <Link href={href} className="hover:underline">{l.address}</Link>
+          {/* Stretched over the whole card, so a tap anywhere but Save opens the house. */}
+          <Link
+            href={href}
+            className="outline-none after:absolute after:inset-0 hover:underline focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+          >
+            {l.address}
+          </Link>
         </h2>
         <p className="text-sm text-muted">{l.city}, {l.state}. {facts.join(", ")}</p>
 
@@ -76,14 +82,6 @@ export function DealCard({ analysis: x, strategy, assumptions, query, tag, short
             </div>
           ))}
         </dl>
-
-        <Link
-          href={href}
-          aria-label={`See the math for ${l.address}`}
-          className="inline-block py-2.5 text-sm font-bold text-accent underline underline-offset-4"
-        >
-          See the math
-        </Link>
       </div>
     </article>
   );

@@ -10,7 +10,7 @@ export function SaveButton({ address, on, shade, onToggle }: Props) {
       aria-pressed={on}
       aria-label={`Shortlist ${address}`}
       style={on ? { background: shade.color, color: shade.background, borderColor: shade.color } : undefined}
-      className="min-h-11 min-w-20 shrink-0 border-2 border-current px-3 font-bold"
+      className="relative z-10 min-h-11 min-w-20 shrink-0 border-2 border-current px-3 font-bold"
     >
       {on ? "Saved" : "Save"}
     </button>
