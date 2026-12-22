@@ -31,6 +31,17 @@ Maya buys houses to flip or rent out. She has 10 minutes to cut about 40 listing
 - **Cutoffs:** a flip is "Worth a look" at a 15% cushion, a rental at a 10% cash-on-cash return. If Maya is more careful, these should become settings too.
 - **Maya works alone.** With a team, the shortlist would need accounts.
 
+## What a user test changed
+
+I asked someone to pick 3 houses. They took the ones at the top without using the reasons. That's risky, because the top two flips both have warnings. So I:
+
+- replaced "#1, #2, #3" with what each house is best at, such as "Most profit" or "Best with no warnings"
+- explained cushion in dollars: how much less the house could sell for before Maya loses money
+- added "Before you decide" to the shortlist, with why each house is there and what to check
+- added two filters that remove houses she can't or shouldn't act on yet
+
+_TODO: who tested it, which 3 they picked, what they said, and whether a second test went better._
+
 ## What I cut
 
 - **Accounts:** the brief wants no login wall, and one user doesn't need them.

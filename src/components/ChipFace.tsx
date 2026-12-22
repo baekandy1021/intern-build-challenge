@@ -9,13 +9,13 @@ type Props = {
   analysis: ListingAnalysis;
   strategy: Strategy;
   assumptions: Assumptions;
-  prefix?: string; // shown before the verdict, such as "#1"
+  tag?: string; // what this house is best at, such as "Most profit"
   action?: React.ReactNode;
   live?: boolean; // announce changes, for the sliders
 };
 
 // The colored half of a paint chip: the verdict in words, and the number it's based on.
-export function ChipFace({ analysis: x, strategy, assumptions, prefix, action, live }: Props) {
+export function ChipFace({ analysis: x, strategy, assumptions, tag, action, live }: Props) {
   const verdict = verdictFor(x, strategy);
   const metric = rankMetric(x, strategy);
   return (
@@ -25,10 +25,10 @@ export function ChipFace({ analysis: x, strategy, assumptions, prefix, action, l
       className="px-4 pt-3 pb-2 transition-colors duration-300 motion-reduce:transition-none"
     >
       <div className="flex min-h-11 items-start justify-between gap-3">
-        <span className="pt-1.5 font-bold">
-          {prefix && <span className="mr-2 tabular-nums">{prefix}</span>}
-          {verdict ? VERDICT_LABEL[verdict] : "Can't judge"}
-        </span>
+        <div className="leading-tight">
+          <p className="font-bold">{verdict ? VERDICT_LABEL[verdict] : "Can't judge"}</p>
+          {tag && <p>{tag}</p>}
+        </div>
         {action}
       </div>
       <p className="font-extrabold tracking-tighter tabular-nums">

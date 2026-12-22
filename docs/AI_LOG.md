@@ -19,7 +19,7 @@
 
 ## How I verified the work
 
-- **35 automated tests.** Expected values were worked out line by line before the code was written. The loan payment is compared with standard mortgage tables.
+- **40 automated tests.** Expected values were worked out line by line before the code was written. The loan payment is compared with standard mortgage tables.
 - **Every section of math on screen** is tested to add up to its total, for all 30 listings.
 - **A real browser at phone size** (run by the AI): starring, refreshing, comparing, filtering, editing assumptions, the sliders, and Back.
 - **The live site** was checked after each deploy.

@@ -9,6 +9,7 @@ import { flipBreakdown, rentalBreakdown, type Section } from "@/lib/deal/breakdo
 import { pct, usd } from "@/lib/deal/format";
 import { shadeFor } from "@/lib/deal/shade";
 import type { Listing, Strategy } from "@/lib/deal/types";
+import { whyText } from "@/lib/deal/why";
 import { ChipFace, VERDICT_LABEL } from "./ChipFace";
 import { SaveButton } from "./SaveButton";
 import { useAssumptions } from "./useAssumptions";
@@ -45,6 +46,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
   const changed = repairs !== 0 || (flip ? arv !== 0 : rent !== 0);
   const verdict = verdictFor(base, strategy);
   const offer = offerText(base, strategy);
+  const why = whyText(base, strategy, assumptions);
   const newOffer = offerText(adjusted, strategy);
   const target = flip
     ? `keeps a ${pct(assumptions.flip.strongMargin, 0)} cushion`
@@ -131,6 +133,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
       </div>
 
       <section className="mt-3 bg-surface p-4 shadow-chip">
+        {why && <p className="mb-4 text-lg leading-snug font-semibold">{why}</p>}
         {offer && (
           <div>
             <h2 className="font-extrabold">What to offer</h2>

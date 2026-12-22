@@ -13,7 +13,7 @@ Maya gets about 40 listings a week and has 10 minutes to choose 3. Her spreadshe
 ## What I built
 
 1. **Pick Flip or Rent.** Houses are ranked for that strategy: "Worth a look", "Maybe" or "Skip". Skips are hidden at first.
-2. **Scan the cards.** Each shows the two numbers that decide it, a stress test, and a warning if the listing's data looks wrong. Narrow by city or price.
+2. **Scan the cards.** Each shows the two numbers that decide it, a stress test, and a warning if the listing's data looks wrong. Narrow by city or price, or hide houses that are under contract or have warnings.
 3. **Know what to offer.** Every house shows the highest price at which it's still worth a look.
 4. **Open a house.** See every line of the math, and drag sliders to see what happens if the estimates are wrong.
 5. **Save the good ones.** The Shortlist tab compares them side by side until 3 are left.
@@ -24,6 +24,7 @@ Maya gets about 40 listings a week and has 10 minutes to choose 3. Her spreadshe
 ## Key decisions
 
 - **Two rankings, not one score.** Flips rank by cushion, rentals by cash-on-cash return.
+- **Reasons instead of rank numbers.** In a user test, picks were simply whatever was on top. Cards now say what each house is best at, and the shortlist shows why it's there and what to check.
 - **An offer price, not only a verdict.** "Skip" at the asking price can be a good deal for less.
 - **Color carries meaning.** Houses look like paint chips: deeper green is a stronger deal, yellow is a maybe, grey is a skip. The verdict is always written too, so color is never the only clue.
 - **Suspicious listings are warned about, not hidden.** Three of the top four flips have data that needs checking.

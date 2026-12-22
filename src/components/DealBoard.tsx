@@ -6,9 +6,11 @@ import { analyzeListing, rankListings, verdictFor } from "@/lib/deal/analyze";
 import type { Assumptions } from "@/lib/deal/assumptions";
 import { shadeFor } from "@/lib/deal/shade";
 import type { Listing, Strategy, Verdict } from "@/lib/deal/types";
+import { standouts } from "@/lib/deal/why";
 import { AssumptionsPanel } from "./AssumptionsPanel";
 import { CompareTable } from "./CompareTable";
 import { DealCard } from "./DealCard";
+import { PickReasons } from "./PickReasons";
 import { useAssumptions } from "./useAssumptions";
 import { useUrlParams } from "./useUrlParams";
 
@@ -30,6 +32,8 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
   const view: View = v === "shortlist" || v === "all" ? v : "top";
   const city = params.get("city") ?? "";
   const maxPrice = Number(params.get("max")) || 0;
+  const hidePending = params.has("available");
+  const hideWarnings = params.has("clean");
 
   const [assumptions, saveAssumptions] = useAssumptions(initialAssumptions);
   const [shortlist, setShortlist] = useState(() => new Set(initialShortlist));
@@ -42,16 +46,21 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
   );
   const ranked = useMemo(() => rankListings(analyses, strategy), [analyses, strategy]);
 
+  const bestAt = useMemo(() => standouts(analyses, strategy), [analyses, strategy]);
+
   const cities = useMemo(() => [...new Set(listings.map((l) => l.city))].sort(), [listings]);
 
-  // City and price narrow the browsing tabs. The shortlist always shows everything saved.
+  // Filters narrow the browsing tabs. The shortlist always shows everything saved.
   const pool = useMemo(
     () =>
       ranked.filter(
-        ({ listing: l }) =>
-          (!city || l.city === city) && (!maxPrice || (l.list_price !== null && l.list_price <= maxPrice)),
+        ({ listing: l, flags }) =>
+          (!city || l.city === city) &&
+          (!maxPrice || (l.list_price !== null && l.list_price <= maxPrice)) &&
+          !(hidePending && l.status === "Pending") &&
+          !(hideWarnings && flags.some((f) => f.level === "warning")),
       ),
-    [ranked, city, maxPrice],
+    [ranked, city, maxPrice, hidePending, hideWarnings],
   );
 
   const counts = useMemo(() => {
@@ -139,8 +148,13 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
         )}
 
         {view === "shortlist" ? (
-          saved.length >= 2 && (
-            <CompareTable houses={saved} strategy={strategy} assumptions={assumptions} query={query} />
+          saved.length > 0 && (
+            <>
+              <PickReasons houses={saved} strategy={strategy} assumptions={assumptions} bestAt={bestAt} />
+              {saved.length >= 2 && (
+                <CompareTable houses={saved} strategy={strategy} assumptions={assumptions} query={query} />
+              )}
+            </>
           )
         ) : (
           <>
@@ -173,6 +187,20 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
               <option value="">Any price</option>
               {PRICE_CAPS.map((p) => <option key={p} value={p}>Up to ${p / 1000}k</option>)}
             </select>
+            {[
+              { key: "available", label: "Hide under contract", on: hidePending },
+              { key: "clean", label: "Hide warnings", on: hideWarnings },
+            ].map((f) => (
+              <label key={f.key} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={f.on}
+                  onChange={(e) => setParam(f.key, e.target.checked ? "1" : null)}
+                  className="h-5 w-5 shrink-0 accent-accent"
+                />
+                {f.label}
+              </label>
+            ))}
           </div>
           </>
         )}
@@ -183,7 +211,7 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
           <p className="py-12 text-center text-sm text-muted">
             {view === "shortlist"
               ? "Nothing saved yet. Tap Save on a house to add it to your shortlist."
-              : "No houses match. Try another city or price, or look in All."}
+              : "No houses match. Remove a filter, or look in All."}
           </p>
         ) : (
           <ol className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -194,7 +222,7 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
                   strategy={strategy}
                   assumptions={assumptions}
                   query={query}
-                  rank={ranked.indexOf(x) + 1}
+                  tag={bestAt.get(x.listing.id)?.join(", ")}
                   shortlisted={shortlist.has(x.listing.id)}
                   onToggleShortlist={() => toggleShortlist(x.listing.id)}
                 />

@@ -41,6 +41,13 @@ Every number here is a default in [`src/lib/deal/assumptions.ts`](../src/lib/dea
 - **Cash-on-cash** = cash flow ÷ cash invested = 15.8%. **This is what rentals are ranked by.**
 - **Verdict**: strong at 10%+, ok at 5–10%, pass below 5%, and always pass if it loses money each month.
 
+## How wrong the estimate can be
+
+How far the sale price or rent can fall before the deal makes nothing. Shown rounded down.
+
+- **Flip:** profit ÷ (1 − 8% selling fees), since a lower sale also has lower fees. For P001: $40,200 ÷ 0.92 = $43,696, shown as about $43,000.
+- **Rental:** monthly cash flow ÷ the share of each rent dollar kept after empty months, management and upkeep.
+
 ## What to offer
 
 The highest price that still makes a house "Worth a look". It uses the same formulas, solved for price, and rounds down to $100.
