@@ -11,7 +11,7 @@ Maya buys houses to flip or rent out. She has 10 minutes to cut about 40 listing
    **Why:** The two make money differently. A flip depends on the gap between cost and sale price, a rental on rent against cost. A score like "82" gives Maya nothing to check.
 2. **Decision (product):** Put houses with odd data in their own group, below the solid ones.
    **Options:** hide them; warn but leave them ranked first; group them under a clear heading.
-   **Why:** I first chose to warn and leave them on top. A user test proved that wrong: people take the top three and skip the warnings, and three of the top four flips had one. Hiding them could cost Maya a real deal, so they're still shown, under "Check the numbers first".
+   **Why:** I first chose to warn and leave them on top. A user test changed my mind: they took the top three and skipped the warnings, and three of the top four flips had one. Hiding them could cost Maya a real deal, so they're still shown, under "Check the numbers first".
 3. **Decision (domain):** Work out cap rate on price plus repairs, not price alone.
    **Options:** the textbook version (price only); price plus repairs.
    **Why:** Maya pays for repairs before the house earns rent. Price alone makes a run-down house look better than it is. The app labels it so nobody mistakes it for the textbook number.

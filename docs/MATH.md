@@ -66,10 +66,10 @@ Every listing is re-run with repairs 20% higher. A deal that only works if repai
 
 If an estimate the math needs is missing, zero or negative, we don't guess. The listing shows "Can't judge: missing …" and goes to the bottom of the ranking. A $0 repair estimate is allowed.
 
-Separately, listings that *look* wrong get a warning but are still ranked, so Maya sees both the upside and the reason to double-check:
+Separately, listings that *look* wrong get a warning. In Top picks they go in their own group, "Check the numbers first":
 
 - more baths than beds
 - 4+ beds with only 1 bath
 - under 250 sq ft per bedroom
-- ARV 1.8× the price or more
+- ARV 1.8× the price or more (flips only, because rent returns don't use it)
 - already Pending, or listed 60+ days (info only)
