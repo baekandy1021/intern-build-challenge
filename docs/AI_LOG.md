@@ -23,17 +23,18 @@
 - **44 automated tests.** Expected values were worked out before the code was written, and the loan payment is compared with standard mortgage tables.
 - **Tests on all 30 listings** check that the math on screen adds up, and that the offer price is exactly where the verdict changes.
 - **A phone-size browser test**, run by the AI on the live site after each major change.
-- **A user test** with someone who had no real estate experience.
-- _TODO: what you checked yourself._
+- **Five people:** some helped me choose the design, and others tried the app.
+- **By hand:** I worked out the profit on 1525 Hickory Ln with a calculator and got the same $40,200 as the app.
 
 ## What I did without AI
 
 - Chose the track, Supabase and the paint chip design, and decided cap rate should include repairs.
 - Asked for the filters, tappable cards and fixed Flip/Rent bar.
 - Set up the Supabase and Vercel projects and their keys.
-- Ran the user test.
-- _TODO: what you would not trust AI to do on a team._
+- Got five people to give feedback on the design and the app.
+
+**What I would not trust AI to do on a team:** decide on its own that a design works. AI does well with the math because it's objective, and I could check it. Design is different. It's an iterative process with people, and I only learned what was confusing by watching them use it.
 
 ## Full history
 
-_TODO: link, or "sent with my submission"._
+Sent with my submission. It has every message in full, with a one-line summary of each action the AI took. My email and keys are removed.

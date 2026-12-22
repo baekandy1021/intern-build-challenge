@@ -78,7 +78,7 @@ They cover flip and rental returns against a worked example, the loan payment ag
 
 ## AI usage
 
-See the [AI log](docs/AI_LOG.md). Full interaction history: _TODO_
+See the [AI log](docs/AI_LOG.md). The full interaction history was sent with my submission.
 
 ## Known limitations
 

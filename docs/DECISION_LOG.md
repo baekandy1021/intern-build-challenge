@@ -24,7 +24,7 @@ Maya buys houses to flip or rent out. She has 10 minutes to cut about 40 listing
 
 ## What user testing changed
 
-I asked someone with no real estate experience to pick 3 houses.
+Five people helped. Some compared design options, and others tried the app. The most useful feedback came from someone with no real estate experience, who I asked to pick 3 houses:
 
 | What happened | What I changed |
 |---|---|
@@ -32,7 +32,7 @@ I asked someone with no real estate experience to pick 3 houses.
 | They didn't notice Flip or Rent. | A large first choice, in plain words |
 | They picked the top three without using the reasons. | A safer top group, and "Before you decide" on the shortlist |
 
-People trust the top of a list, so the top has to deserve it. The test has limits: my tester isn't an investor, so it says more about layout than about whether Maya would trust the numbers.
+People trust the top of a list, so the top has to deserve it. The test has limits: that tester isn't an investor, so it says more about layout than about whether Maya would trust the numbers.
 
 ## Assumptions
 
