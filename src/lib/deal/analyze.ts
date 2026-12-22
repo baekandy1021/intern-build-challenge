@@ -29,44 +29,70 @@ export function analyzeListing(l: Listing, a: Assumptions): ListingAnalysis {
   };
 }
 
-// The 2-4 plain-English reasons behind a verdict, most important first.
-export function reasons(x: ListingAnalysis, strategy: Strategy): string[] {
-  return strategy === "flip" ? flipReasons(x) : rentalReasons(x);
-}
+// The two numbers that decide each strategy, for the top of a card.
+export type KeyStat = { label: string; value: string; sentence: string };
 
-function flipReasons({ flip: f, flipStressed: s }: ListingAnalysis): string[] {
-  if (!f.ok) return [`Can't judge: missing ${f.missing.join(", ")}`];
-  const out = [
-    f.profit >= 0 ? `${usd(f.profit)} profit after all costs` : `Loses ${usd(-f.profit)} after all costs`,
-    `${pct(f.marginOnArv)} cushion if it sells for less than expected`,
-    f.priceVs70 > 0
-      ? `Asking is ${usd(f.priceVs70)} over the 70% rule (max offer ${usd(f.maxOffer70)})`
-      : `Asking is ${usd(-f.priceVs70)} under the 70% rule (max offer ${usd(f.maxOffer70)})`,
-  ];
-  if (s.ok) {
-    out.push(
-      s.profit >= 0
-        ? `Still makes ${usd(s.profit)} if repairs cost 20% more`
-        : `Loses money if repairs cost 20% more`,
-    );
+export function keyStats(x: ListingAnalysis, strategy: Strategy): KeyStat[] {
+  if (strategy === "flip") {
+    const f = x.flip;
+    if (!f.ok) return [];
+    return [
+      f.profit >= 0
+        ? { label: "Profit", value: usd(f.profit), sentence: `${usd(f.profit)} profit after all costs` }
+        : { label: "Loss", value: usd(-f.profit), sentence: `Loses ${usd(-f.profit)} after all costs` },
+      {
+        label: "Cushion",
+        value: pct(f.marginOnArv),
+        sentence: `${pct(f.marginOnArv)} cushion if it sells for less than expected`,
+      },
+    ];
   }
-  return out;
+  const r = x.rental;
+  if (!r.ok) return [];
+  const monthly = r.annualCashFlow / 12;
+  return [
+    monthly >= 0
+      ? { label: "Cash flow", value: `${usd(monthly)}/mo`, sentence: `${usd(monthly)}/month cash flow after the loan payment` }
+      : { label: "Loses", value: `${usd(-monthly)}/mo`, sentence: `Loses ${usd(-monthly)}/month after the loan payment` },
+    {
+      label: "Cash-on-cash",
+      value: pct(r.cashOnCash),
+      sentence: `${pct(r.cashOnCash)} yearly return on her own cash (cash-on-cash)`,
+    },
+  ];
 }
 
-function rentalReasons({ rental: r, rentalStressed: s }: ListingAnalysis): string[] {
+// Supporting notes below the key stats: rules of thumb and the stress test.
+export function notes(x: ListingAnalysis, strategy: Strategy): string[] {
+  if (strategy === "flip") {
+    const { flip: f, flipStressed: s } = x;
+    if (!f.ok) return [`Can't judge: missing ${f.missing.join(", ")}`];
+    const out = [
+      f.priceVs70 > 0
+        ? `Asking is ${usd(f.priceVs70)} over the 70% rule (max offer ${usd(f.maxOffer70)})`
+        : `Asking is ${usd(-f.priceVs70)} under the 70% rule (max offer ${usd(f.maxOffer70)})`,
+    ];
+    if (s.ok) {
+      out.push(
+        s.profit >= 0
+          ? `Still makes ${usd(s.profit)} if repairs cost 20% more`
+          : `Loses money if repairs cost 20% more`,
+      );
+    }
+    return out;
+  }
+  const { rental: r, rentalStressed: s } = x;
   if (!r.ok) return [`Can't judge: missing ${r.missing.join(", ")}`];
-  const monthly = r.annualCashFlow / 12;
-  const out = [
-    monthly >= 0
-      ? `${usd(monthly)}/month cash flow after the loan payment`
-      : `Loses ${usd(-monthly)}/month after the loan payment`,
-    `${pct(r.cashOnCash)} yearly return on her own cash (cash-on-cash)`,
-    `${pct(r.capRate)} cap rate on price + repairs`,
-  ];
+  const out = [`${pct(r.capRate)} cap rate on price + repairs`];
   if (s.ok && s.cashOnCash < r.cashOnCash) {
     out.push(`${pct(s.cashOnCash)} cash-on-cash if repairs cost 20% more`);
   }
   return out;
+}
+
+// All plain-English reasons behind a verdict, most important first.
+export function reasons(x: ListingAnalysis, strategy: Strategy): string[] {
+  return [...keyStats(x, strategy).map((k) => k.sentence), ...notes(x, strategy)];
 }
 
 export function verdictFor(x: ListingAnalysis, strategy: Strategy): Verdict | null {
