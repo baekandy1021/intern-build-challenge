@@ -11,7 +11,7 @@ const listings = seed as Listing[];
 const byId = (id: string) => listings.find((l) => l.id === id)!;
 const P001 = byId("P001"); // $156k price, $254k ARV, $25k repairs, $2,660/mo rent
 
-// Expected values below were worked out by hand, line by line, before the code was written.
+// Expected values below were worked out line by line before the code was written, not copied from its output.
 // See docs/MATH.md for the same walkthrough.
 
 describe("mortgage payment", () => {
@@ -25,7 +25,7 @@ describe("mortgage payment", () => {
   });
 });
 
-describe("flip math (P001, hand-checked)", () => {
+describe("flip math (P001, worked example)", () => {
   const f = analyzeFlip(P001, A) as FlipResult;
 
   it("adds up every cost", () => {
@@ -60,7 +60,7 @@ describe("flip math (P001, hand-checked)", () => {
   });
 });
 
-describe("rental math (P001, hand-checked)", () => {
+describe("rental math (P001, worked example)", () => {
   const r = analyzeRental(P001, A) as RentalResult;
 
   it("computes net operating income", () => {

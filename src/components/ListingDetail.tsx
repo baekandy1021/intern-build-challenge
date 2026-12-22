@@ -1,22 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { setShortlisted } from "@/app/actions";
 import { analyzeListing, keyStats, notes, verdictFor } from "@/lib/deal/analyze";
-import { DEFAULT_ASSUMPTIONS } from "@/lib/deal/assumptions";
+import type { Assumptions } from "@/lib/deal/assumptions";
 import { flipBreakdown, rentalBreakdown, type Section } from "@/lib/deal/breakdown";
 import { pct, usd } from "@/lib/deal/format";
 import type { Listing, Strategy } from "@/lib/deal/types";
 import { StarButton } from "./StarButton";
+import { useAssumptions } from "./useAssumptions";
+import { useUrlParams } from "./useUrlParams";
 import { VerdictPill } from "./VerdictPill";
 
-type Props = { listing: Listing; initialShortlisted: boolean; initialStrategy: Strategy };
+type Props = { listing: Listing; initialShortlisted: boolean; initialAssumptions: Assumptions };
 
 const scale = (n: number | null, changePct: number) => (n === null ? null : n * (1 + changePct / 100));
 
-export function ListingDetail({ listing: l, initialShortlisted, initialStrategy }: Props) {
-  const [strategy, setStrategy] = useState<Strategy>(initialStrategy);
+export function ListingDetail({ listing: l, initialShortlisted, initialAssumptions }: Props) {
+  const { params, setParam, query } = useUrlParams();
+  const strategy: Strategy = params.get("strategy") === "rental" ? "rental" : "flip";
+  const [assumptions] = useAssumptions(initialAssumptions);
   const [saved, setSaved] = useState(initialShortlisted);
   const [error, setError] = useState(false);
   const [, startTransition] = useTransition();
@@ -25,11 +29,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialStrategy 
   const [arv, setArv] = useState(0);
   const [rent, setRent] = useState(0);
 
-  useEffect(() => {
-    window.history.replaceState(null, "", `?strategy=${strategy}`);
-  }, [strategy]);
-
-  const base = analyzeListing(l, DEFAULT_ASSUMPTIONS);
+  const base = analyzeListing(l, assumptions);
   const adjusted = analyzeListing(
     {
       ...l,
@@ -37,7 +37,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialStrategy 
       arv_estimate: scale(l.arv_estimate, arv),
       rent_estimate_monthly: scale(l.rent_estimate_monthly, rent),
     },
-    DEFAULT_ASSUMPTIONS,
+    assumptions,
   );
 
   const flip = strategy === "flip";
@@ -46,8 +46,8 @@ export function ListingDetail({ listing: l, initialShortlisted, initialStrategy 
   const newVerdict = verdictFor(adjusted, strategy);
 
   const sections: Section[] = flip
-    ? adjusted.flip.ok ? flipBreakdown(adjusted.flip, DEFAULT_ASSUMPTIONS) : []
-    : adjusted.rental.ok ? rentalBreakdown(adjusted.rental, DEFAULT_ASSUMPTIONS) : [];
+    ? adjusted.flip.ok ? flipBreakdown(adjusted.flip, assumptions) : []
+    : adjusted.rental.ok ? rentalBreakdown(adjusted.rental, assumptions) : [];
 
   function toggle() {
     const on = !saved;
@@ -73,8 +73,8 @@ export function ListingDetail({ listing: l, initialShortlisted, initialStrategy 
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-4 pb-12">
-      <Link href={flip ? "/" : "/?strategy=rental"} className="inline-block py-2 text-sm font-medium text-accent">
-        ← All deals
+      <Link href={`/${query}`} className="inline-block py-2 text-sm font-medium text-accent">
+        ← Back to deals
       </Link>
 
       <div className="mt-1 flex items-start justify-between gap-3">
@@ -99,7 +99,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialStrategy 
             <button
               key={s}
               aria-pressed={strategy === s}
-              onClick={() => setStrategy(s)}
+              onClick={() => setParam("strategy", s === "rental" ? s : null)}
               className={`flex flex-wrap items-center justify-between gap-1 rounded-xl border bg-surface px-3 py-3 text-sm font-medium ${
                 strategy === s ? "border-text" : "border-border text-muted"
               }`}

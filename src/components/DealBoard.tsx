@@ -1,51 +1,66 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { setShortlisted } from "@/app/actions";
 import { analyzeListing, rankListings, verdictFor } from "@/lib/deal/analyze";
-import { DEFAULT_ASSUMPTIONS } from "@/lib/deal/assumptions";
+import type { Assumptions } from "@/lib/deal/assumptions";
 import type { Listing, Strategy, Verdict } from "@/lib/deal/types";
+import { AssumptionsPanel } from "./AssumptionsPanel";
+import { CompareTable } from "./CompareTable";
 import { DealCard } from "./DealCard";
+import { useAssumptions } from "./useAssumptions";
+import { useUrlParams } from "./useUrlParams";
 
-export type View = "top" | "shortlist" | "all";
+type View = "top" | "shortlist" | "all";
 
 type Props = {
   listings: Listing[];
   initialShortlist: string[];
-  initialStrategy: Strategy;
-  initialView: View;
+  initialAssumptions: Assumptions;
 };
 
-export function DealBoard({ listings, initialShortlist, initialStrategy, initialView }: Props) {
-  const [strategy, setStrategy] = useState<Strategy>(initialStrategy);
-  const [view, setView] = useState<View>(initialView);
+const SELECT = "min-w-0 rounded-lg border border-border bg-surface px-3 py-2.5 text-base sm:text-sm";
+const PRICE_CAPS = [100_000, 150_000, 200_000, 250_000, 300_000, 400_000];
+
+export function DealBoard({ listings, initialShortlist, initialAssumptions }: Props) {
+  const { params, setParam, query } = useUrlParams();
+  const strategy: Strategy = params.get("strategy") === "rental" ? "rental" : "flip";
+  const v = params.get("view");
+  const view: View = v === "shortlist" || v === "all" ? v : "top";
+  const city = params.get("city") ?? "";
+  const maxPrice = Number(params.get("max")) || 0;
+
+  const [assumptions, saveAssumptions] = useAssumptions(initialAssumptions);
   const [shortlist, setShortlist] = useState(() => new Set(initialShortlist));
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
 
-  // Keep strategy and view in the URL so a refresh or a shared link shows the same thing.
-  useEffect(() => {
-    const params = new URLSearchParams();
-    if (strategy !== "flip") params.set("strategy", strategy);
-    if (view !== "top") params.set("view", view);
-    const qs = params.toString();
-    window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
-  }, [strategy, view]);
-
   const analyses = useMemo(
-    () => listings.map((l) => analyzeListing(l, DEFAULT_ASSUMPTIONS)),
-    [listings],
+    () => listings.map((l) => analyzeListing(l, assumptions)),
+    [listings, assumptions],
   );
   const ranked = useMemo(() => rankListings(analyses, strategy), [analyses, strategy]);
 
+  const cities = useMemo(() => [...new Set(listings.map((l) => l.city))].sort(), [listings]);
+
+  // City and price narrow the browsing tabs. The shortlist always shows everything saved.
+  const pool = useMemo(
+    () =>
+      ranked.filter(
+        ({ listing: l }) =>
+          (!city || l.city === city) && (!maxPrice || (l.list_price !== null && l.list_price <= maxPrice)),
+      ),
+    [ranked, city, maxPrice],
+  );
+
   const counts = useMemo(() => {
     const c: Record<Verdict | "unknown", number> = { strong: 0, ok: 0, pass: 0, unknown: 0 };
-    for (const x of ranked) c[verdictFor(x, strategy) ?? "unknown"]++;
+    for (const x of pool) c[verdictFor(x, strategy) ?? "unknown"]++;
     return c;
-  }, [ranked, strategy]);
+  }, [pool, strategy]);
 
-  const visible = ranked.filter((x) => {
-    if (view === "shortlist") return shortlist.has(x.listing.id);
+  const saved = ranked.filter((x) => shortlist.has(x.listing.id));
+  const visible = view === "shortlist" ? saved : pool.filter((x) => {
     if (view === "top") return verdictFor(x, strategy) !== "pass" && verdictFor(x, strategy) !== null;
     return true;
   });
@@ -73,8 +88,8 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
 
   const tabs: { id: View; label: string }[] = [
     { id: "top", label: `Top picks (${counts.strong + counts.ok})` },
-    { id: "shortlist", label: `Shortlist (${shortlist.size})` },
-    { id: "all", label: `All ${ranked.length}` },
+    { id: "shortlist", label: `Shortlist (${saved.length})` },
+    { id: "all", label: `All (${pool.length})` },
   ];
 
   return (
@@ -83,13 +98,12 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
         <div className="mx-auto max-w-3xl px-4 pt-4 pb-3">
           <div className="flex items-center justify-between gap-3">
             <h1 className="text-lg font-semibold tracking-tight">Deal Triage</h1>
-            <div role="radiogroup" aria-label="Strategy" className="flex rounded-lg border border-border bg-surface p-0.5 text-sm">
+            <div role="group" aria-label="Strategy" className="flex rounded-lg border border-border bg-surface p-0.5 text-sm">
               {(["flip", "rental"] as const).map((s) => (
                 <button
                   key={s}
-                  role="radio"
-                  aria-checked={strategy === s}
-                  onClick={() => setStrategy(s)}
+                  aria-pressed={strategy === s}
+                  onClick={() => setParam("strategy", s === "rental" ? s : null)}
                   className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
                     strategy === s ? "bg-text text-bg" : "text-muted hover:text-text"
                   }`}
@@ -111,7 +125,7 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
             {tabs.map((t) => (
               <button
                 key={t.id}
-                onClick={() => setView(t.id)}
+                onClick={() => setParam("view", t.id === "top" ? null : t.id)}
                 aria-current={view === t.id ? "page" : undefined}
                 className={`shrink-0 rounded-full px-3 py-1.5 font-medium transition-colors ${
                   view === t.id ? "bg-accent text-bg" : "text-muted hover:bg-surface hover:text-text"
@@ -131,11 +145,38 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
           </p>
         )}
 
+        {view === "shortlist" ? (
+          saved.length >= 2 && <CompareTable houses={saved} strategy={strategy} query={query} />
+        ) : (
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <select
+              aria-label="City"
+              value={city}
+              onChange={(e) => setParam("city", e.target.value)}
+              className={SELECT}
+            >
+              <option value="">All cities</option>
+              {cities.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <select
+              aria-label="Highest price"
+              value={maxPrice || ""}
+              onChange={(e) => setParam("max", e.target.value)}
+              className={SELECT}
+            >
+              <option value="">Any price</option>
+              {PRICE_CAPS.map((p) => <option key={p} value={p}>Up to ${p / 1000}k</option>)}
+            </select>
+          </div>
+        )}
+
+        <AssumptionsPanel assumptions={assumptions} strategy={strategy} onChange={saveAssumptions} />
+
         {visible.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted">
             {view === "shortlist"
               ? "Nothing saved yet. Tap the star on a house to add it to your shortlist."
-              : "No houses match."}
+              : "No houses match. Try another city or price, or look in All."}
           </p>
         ) : (
           <ol className="flex flex-col gap-3">
@@ -144,6 +185,7 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
                 <DealCard
                   analysis={x}
                   strategy={strategy}
+                  query={query}
                   rank={ranked.indexOf(x) + 1}
                   shortlisted={shortlist.has(x.listing.id)}
                   onToggleShortlist={() => toggleShortlist(x.listing.id)}
@@ -155,10 +197,7 @@ export function DealBoard({ listings, initialShortlist, initialStrategy, initial
 
         <footer className="mt-8 pb-8 text-xs leading-relaxed text-muted">
           Ranked by {strategy === "flip" ? "cushion (profit ÷ sale price)" : "cash-on-cash return"}.
-          Assumes {strategy === "flip"
-            ? "2% buying fees, 1%/month holding costs for 6 months, 8% selling fees"
-            : "5% vacancy, 8% management, 10% maintenance, 1.8% tax, $1,500 insurance, 25% down at 7.5% for 30 years"}
-          . Price, after-repair value, repairs and rent are the listing&apos;s estimates, not facts.
+          Price, after-repair value, repairs and rent are the listing&apos;s estimates, not facts. Not financial advice.
         </footer>
       </main>
     </div>

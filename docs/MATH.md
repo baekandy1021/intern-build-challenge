@@ -1,6 +1,6 @@
 # How the numbers work
 
-Every number here is a default in [`src/lib/deal/assumptions.ts`](../src/lib/deal/assumptions.ts). Maya can change them in the app. The worked example is listing **P001**: price $156,000, after-repair value (ARV) $254,000, repairs $25,000, rent $2,660/month. The tests in [`src/lib/deal/deal.test.ts`](../src/lib/deal/deal.test.ts) check these exact numbers.
+Every number here is a default in [`src/lib/deal/assumptions.ts`](../src/lib/deal/assumptions.ts). Maya can change the cost and loan assumptions in the app. The verdict cutoffs and the 70% rule are fixed. The worked example is listing **P001**: price $156,000, after-repair value (ARV) $254,000, repairs $25,000, rent $2,660/month. The tests in [`src/lib/deal/deal.test.ts`](../src/lib/deal/deal.test.ts) check these exact numbers.
 
 ## Flip: buy, fix, sell
 

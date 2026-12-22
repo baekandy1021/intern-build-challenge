@@ -8,12 +8,13 @@ import { VerdictPill } from "./VerdictPill";
 type Props = {
   analysis: ListingAnalysis;
   strategy: Strategy;
+  query: string; // keeps strategy and filters when opening a house
   rank: number;
   shortlisted: boolean;
   onToggleShortlist: () => void;
 };
 
-export function DealCard({ analysis: x, strategy, rank, shortlisted, onToggleShortlist }: Props) {
+export function DealCard({ analysis: x, strategy, query, rank, shortlisted, onToggleShortlist }: Props) {
   const l = x.listing;
   const verdict = verdictFor(x, strategy);
   const stats = keyStats(x, strategy);
@@ -33,7 +34,7 @@ export function DealCard({ analysis: x, strategy, rank, shortlisted, onToggleSho
         <span className="mt-0.5 w-7 shrink-0 text-sm font-semibold text-muted tabular-nums">#{rank}</span>
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-semibold">
-            <Link href={`/listing/${l.id}?strategy=${strategy}`} className="hover:underline">
+            <Link href={`/listing/${l.id}${query}`} className="hover:underline">
               {l.address}
             </Link>
           </h2>
@@ -78,7 +79,7 @@ export function DealCard({ analysis: x, strategy, rank, shortlisted, onToggleSho
       )}
 
       <Link
-        href={`/listing/${l.id}?strategy=${strategy}`}
+        href={`/listing/${l.id}${query}`}
         aria-label={`See the math for ${l.address}`}
         className="mt-2 ml-10 inline-block py-2 text-sm font-medium text-accent hover:underline"
       >
