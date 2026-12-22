@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ListingAnalysis } from "@/lib/deal/analyze";
+import { warningsFor, type ListingAnalysis } from "@/lib/deal/analyze";
 import type { Assumptions } from "@/lib/deal/assumptions";
 import { compare } from "@/lib/deal/compare";
 import { usd } from "@/lib/deal/format";
@@ -54,7 +54,7 @@ export function CompareTable({ houses, strategy, assumptions, query }: Props) {
             <tr className="border-t border-border">
               <th scope="row" className={label}>Things to check</th>
               {houses.map((x) => {
-                const n = x.flags.filter((f) => f.level === "warning").length;
+                const n = warningsFor(x, strategy).length;
                 return <td key={x.listing.id} className={`${cell} ${n ? "text-warn" : "text-muted"}`}>{n || "None"}</td>;
               })}
             </tr>

@@ -1,4 +1,4 @@
-import { verdictFor, type ListingAnalysis } from "@/lib/deal/analyze";
+import { verdictFor, warningsFor, type ListingAnalysis } from "@/lib/deal/analyze";
 import type { Assumptions } from "@/lib/deal/assumptions";
 import { shadeFor } from "@/lib/deal/shade";
 import type { Strategy } from "@/lib/deal/types";
@@ -20,7 +20,7 @@ export function PickReasons({ houses, strategy, assumptions, bestAt }: Props) {
       <ul className="mt-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {houses.map((x) => {
           const verdict = verdictFor(x, strategy);
-          const checks = x.flags.filter((f) => f.level === "warning");
+          const checks = warningsFor(x, strategy);
           return (
             <li key={x.listing.id} className="flex gap-3 text-sm">
               <span aria-hidden className="w-3 shrink-0" style={{ background: shadeFor(x, strategy, assumptions).background }} />

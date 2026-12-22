@@ -2,8 +2,9 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { setShortlisted } from "@/app/actions";
-import { analyzeListing, rankListings, verdictFor } from "@/lib/deal/analyze";
+import { analyzeListing, rankListings, verdictFor, warningsFor } from "@/lib/deal/analyze";
 import type { Assumptions } from "@/lib/deal/assumptions";
+import { groupPicks, type Group } from "@/lib/deal/groups";
 import { shadeFor } from "@/lib/deal/shade";
 import type { Listing, Strategy, Verdict } from "@/lib/deal/types";
 import { standouts } from "@/lib/deal/why";
@@ -23,6 +24,10 @@ type Props = {
 };
 
 const SELECT = "min-w-0 border border-border bg-surface px-3 py-2.5 text-base sm:text-sm";
+const PLANS: { id: Strategy; name: string; detail: string }[] = [
+  { id: "flip", name: "Flip", detail: "Fix it and sell it" },
+  { id: "rental", name: "Rent", detail: "Fix it and rent it out" },
+];
 const PRICE_CAPS = [100_000, 150_000, 200_000, 250_000, 300_000, 400_000];
 
 export function DealBoard({ listings, initialShortlist, initialAssumptions }: Props) {
@@ -54,13 +59,13 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
   const pool = useMemo(
     () =>
       ranked.filter(
-        ({ listing: l, flags }) =>
-          (!city || l.city === city) &&
-          (!maxPrice || (l.list_price !== null && l.list_price <= maxPrice)) &&
-          !(hidePending && l.status === "Pending") &&
-          !(hideWarnings && flags.some((f) => f.level === "warning")),
+        (x) =>
+          (!city || x.listing.city === city) &&
+          (!maxPrice || (x.listing.list_price !== null && x.listing.list_price <= maxPrice)) &&
+          !(hidePending && x.listing.status === "Pending") &&
+          !(hideWarnings && warningsFor(x, strategy).length > 0),
       ),
-    [ranked, city, maxPrice, hidePending, hideWarnings],
+    [ranked, strategy, city, maxPrice, hidePending, hideWarnings],
   );
 
   const counts = useMemo(() => {
@@ -70,10 +75,10 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
   }, [pool, strategy]);
 
   const saved = ranked.filter((x) => shortlist.has(x.listing.id));
-  const visible = view === "shortlist" ? saved : pool.filter((x) => {
-    if (view === "top") return verdictFor(x, strategy) !== "pass" && verdictFor(x, strategy) !== null;
-    return true;
-  });
+  const groups: Group[] =
+    view === "top" ? groupPicks(pool, strategy) : [{ title: "", houses: view === "shortlist" ? saved : pool }];
+  const empty = groups.every((g) => g.houses.length === 0);
+  const filtersOn = [city, maxPrice, hidePending, hideWarnings].filter(Boolean).length;
 
   function toggleShortlist(id: string) {
     const on = !shortlist.has(id);
@@ -106,23 +111,7 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 bg-bg">
         <div className="mx-auto max-w-5xl px-4 pt-4">
-          <div className="flex items-center justify-between gap-3">
-            <h1 className="text-2xl font-extrabold tracking-tight">Deal Triage</h1>
-            <div role="group" aria-label="Strategy" className="flex gap-4 text-lg">
-              {(["flip", "rental"] as const).map((s) => (
-                <button
-                  key={s}
-                  aria-pressed={strategy === s}
-                  onClick={() => setParam("strategy", s === "rental" ? s : null)}
-                  className={`min-h-11 border-b-4 px-1 ${
-                    strategy === s ? "border-accent font-bold" : "border-transparent text-muted hover:text-text"
-                  }`}
-                >
-                  {s === "flip" ? "Flip" : "Rent"}
-                </button>
-              ))}
-            </div>
-          </div>
+          <h1 className="text-2xl font-extrabold tracking-tight">Deal Triage</h1>
           <nav aria-label="Filter" className="flex gap-5 border-b border-border text-sm">
             {tabs.map((t) => (
               <button
@@ -147,6 +136,22 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
           </p>
         )}
 
+        <div role="group" aria-label="Your plan" className="mb-4 grid grid-cols-2">
+          {PLANS.map((p) => (
+            <button
+              key={p.id}
+              aria-pressed={strategy === p.id}
+              onClick={() => setParam("strategy", p.id === "rental" ? p.id : null)}
+              className={`border-2 border-text px-3 py-2.5 text-left leading-tight first:border-r-0 ${
+                strategy === p.id ? "bg-text text-bg" : "bg-surface"
+              }`}
+            >
+              <span className="block text-xl font-extrabold">{p.name}</span>
+              <span className="text-sm">{p.detail}</span>
+            </button>
+          ))}
+        </div>
+
         {view === "shortlist" ? (
           saved.length > 0 && (
             <>
@@ -163,12 +168,20 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
               <i key={x.listing.id} className="flex-1" style={{ background: shadeFor(x, strategy, assumptions).background }} />
             ))}
           </div>
-          <p className="mt-2 mb-4 text-sm">
+          <p className="mt-2 mb-3 text-sm">
             <b>{counts.strong}</b> worth a look, <b>{counts.ok}</b> maybe, <b>{counts.pass}</b> skip
-            {counts.unknown > 0 && <>, <b>{counts.unknown}</b> missing data</>}.{" "}
-            <span className="text-muted">Deeper green means a {strategy === "flip" ? "bigger cushion" : "better return"}.</span>
+            {counts.unknown > 0 && <>, <b>{counts.unknown}</b> missing data</>}
           </p>
-          <div className="mb-3 grid grid-cols-2 gap-2">
+          </>
+        )}
+
+        <div className="mb-5 grid grid-cols-2 items-start gap-2 *:open:col-span-2">
+          {view !== "shortlist" && (
+            <details className="border border-border bg-surface text-sm">
+              <summary className="cursor-pointer px-4 py-3 font-medium">
+                Filter {filtersOn > 0 && <span className="text-accent">({filtersOn} on)</span>}
+              </summary>
+              <div className="grid grid-cols-2 gap-2 border-t border-border p-4">
             <select
               aria-label="City"
               value={city}
@@ -201,34 +214,39 @@ export function DealBoard({ listings, initialShortlist, initialAssumptions }: Pr
                 {f.label}
               </label>
             ))}
-          </div>
-          </>
-        )}
+              </div>
+            </details>
+          )}
+          <AssumptionsPanel assumptions={assumptions} strategy={strategy} onChange={saveAssumptions} />
+        </div>
 
-        <AssumptionsPanel assumptions={assumptions} strategy={strategy} onChange={saveAssumptions} />
-
-        {visible.length === 0 ? (
+        {empty ? (
           <p className="py-12 text-center text-sm text-muted">
             {view === "shortlist"
               ? "Nothing saved yet. Tap Save on a house to add it to your shortlist."
               : "No houses match. Remove a filter, or look in All."}
           </p>
         ) : (
-          <ol className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((x) => (
-              <li key={x.listing.id}>
-                <DealCard
-                  analysis={x}
-                  strategy={strategy}
-                  assumptions={assumptions}
-                  query={query}
-                  tag={bestAt.get(x.listing.id)?.join(", ")}
-                  shortlisted={shortlist.has(x.listing.id)}
-                  onToggleShortlist={() => toggleShortlist(x.listing.id)}
-                />
-              </li>
-            ))}
-          </ol>
+          groups.map((g) => (
+            <section key={g.title} className="mb-8">
+              {g.title && <h2 className="mb-3 text-xl font-extrabold">{g.title} ({g.houses.length})</h2>}
+              <ol className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {g.houses.map((x) => (
+                  <li key={x.listing.id}>
+                    <DealCard
+                      analysis={x}
+                      strategy={strategy}
+                      assumptions={assumptions}
+                      query={query}
+                      tag={bestAt.get(x.listing.id)?.slice(0, 2).join(", ")}
+                      shortlisted={shortlist.has(x.listing.id)}
+                      onToggleShortlist={() => toggleShortlist(x.listing.id)}
+                    />
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
         )}
 
         <footer className="mt-8 pb-8 text-xs leading-relaxed text-muted">

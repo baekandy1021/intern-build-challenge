@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { setShortlisted } from "@/app/actions";
-import { analyzeListing, keyStats, notes, offerText, verdictFor } from "@/lib/deal/analyze";
+import { analyzeListing, flagsFor, keyStats, notes, offerText, verdictFor } from "@/lib/deal/analyze";
 import type { Assumptions } from "@/lib/deal/assumptions";
 import { flipBreakdown, rentalBreakdown, type Section } from "@/lib/deal/breakdown";
 import { pct, usd } from "@/lib/deal/format";
@@ -146,7 +146,7 @@ export function ListingDetail({ listing: l, initialShortlisted, initialAssumptio
         <ul className="mt-3 space-y-0.5 text-sm text-muted">
           {notes(base, strategy).map((n) => <li key={n}>{n}</li>)}
         </ul>
-        {base.flags.map((f) => (
+        {flagsFor(base, strategy).map((f) => (
           <p
             key={f.message}
             className={`mt-2 text-sm ${f.level === "warning" ? "bg-warn-bg px-3 py-2 text-warn" : "text-muted"}`}

@@ -26,27 +26,27 @@ export function dataFlags(l: Listing): Flag[] {
 
   if (beds != null && baths != null && beds > 0) {
     if (baths > beds) {
-      flags.push({ level: "warning", message: `More baths than beds (${beds} bd / ${baths} ba). Check the listing.` });
+      flags.push({ level: "warning", short: "Check the bed and bath count", message: `More baths than beds (${beds} bd / ${baths} ba). Check the listing.` });
     }
     if (beds >= 4 && baths <= 1) {
-      flags.push({ level: "warning", message: `${beds} beds but only ${baths} bath. Check the listing; rent may be lower than estimated.` });
+      flags.push({ level: "warning", short: "Check the bed and bath count", message: `${beds} beds but only ${baths} bath. Check the listing; rent may be lower than estimated.` });
     }
   }
 
   if (beds != null && sqft != null && beds > 0 && sqft / beds < 250) {
-    flags.push({ level: "warning", message: `${beds} beds in ${sqft.toLocaleString("en-US")} sq ft is very tight. Size or bed count may be wrong.` });
+    flags.push({ level: "warning", short: "Check the size", message: `${beds} beds in ${sqft.toLocaleString("en-US")} sq ft is very tight. Size or bed count may be wrong.` });
   }
 
   if (price != null && arv != null && price > 0 && arv / price >= 1.8) {
-    flags.push({ level: "warning", message: `After-repair value is ${(arv / price).toFixed(1)}× the price. Verify with comparable sales before trusting the profit.` });
+    flags.push({ level: "warning", only: "flip", short: "Check the sale price", message: `After-repair value is ${(arv / price).toFixed(1)}× the price. Verify with comparable sales before trusting the profit.` });
   }
 
   if (l.status === "Pending") {
-    flags.push({ level: "info", message: "Already under contract (Pending). May not be available." });
+    flags.push({ level: "info", short: "Under contract", message: "Already under contract (Pending). May not be available." });
   }
 
   if (l.days_listed != null && l.days_listed >= 60) {
-    flags.push({ level: "info", message: `On the market ${l.days_listed} days. Seller may take a lower offer.` });
+    flags.push({ level: "info", short: "Listed 60+ days", message: `On the market ${l.days_listed} days. Seller may take a lower offer.` });
   }
 
   return flags;

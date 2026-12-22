@@ -9,9 +9,9 @@ Maya buys houses to flip or rent out. She has 10 minutes to cut about 40 listing
 1. **Decision (product):** Rank separately for flipping and renting, and always show the reasons.
    **Options:** one combined score; one list with a sort menu; a ranking per strategy.
    **Why:** The two make money differently. A flip depends on the gap between cost and sale price, a rental on rent against cost. A score like "82" gives Maya nothing to check.
-2. **Decision (product):** Warn about suspicious listings on the card, but don't move them down.
-   **Options:** hide them; lower their rank; warn.
-   **Why:** Three of the top four flips have something to check, such as an after-repair value 1.9 times the price. The best-looking deals are the likeliest to have bad inputs. Hiding them could cost her a real deal, and lowering them quietly would make the ranking hard to explain.
+2. **Decision (product):** Put houses with odd data in their own group, below the solid ones.
+   **Options:** hide them; warn but leave them ranked first; group them under a clear heading.
+   **Why:** I first chose to warn and leave them on top. A user test proved that wrong: people take the top three and skip the warnings, and three of the top four flips had one. Hiding them could cost Maya a real deal, so they're still shown, under "Check the numbers first".
 3. **Decision (domain):** Work out cap rate on price plus repairs, not price alone.
    **Options:** the textbook version (price only); price plus repairs.
    **Why:** Maya pays for repairs before the house earns rent. Price alone makes a run-down house look better than it is. The app labels it so nobody mistakes it for the textbook number.
@@ -31,16 +31,21 @@ Maya buys houses to flip or rent out. She has 10 minutes to cut about 40 listing
 - **Cutoffs:** a flip is "Worth a look" at a 15% cushion, a rental at a 10% cash-on-cash return. If Maya is more careful, these should become settings too.
 - **Maya works alone.** With a team, the shortlist would need accounts.
 
-## What a user test changed
+## What user testing changed
 
-I asked someone to pick 3 houses. They took the ones at the top without using the reasons. That's risky, because the top two flips both have warnings. So I:
+I asked someone with no real estate experience to pick 3 houses in 2 minutes.
 
-- replaced "#1, #2, #3" with what each house is best at, such as "Most profit" or "Best with no warnings"
-- explained cushion in dollars: how much less the house could sell for before Maya loses money
-- added "Before you decide" to the shortlist, with why each house is there and what to check
-- added two filters that remove houses she can't or shouldn't act on yet
+| What happened | What I changed |
+|---|---|
+| "Initially a lot of text." They only read what was bold. | Cut each card to one reason, three numbers and a short warning. The rest moved to the house page. |
+| They didn't notice Flip or Rent. | Made it a large choice at the top: "Fix it and sell it" or "Fix it and rent it out". |
+| They picked the top three without using the reasons. | Kept the top for available houses with no warnings, replaced rank numbers with what each house is best at, and added "Before you decide" to the shortlist. |
 
-_TODO: who tested it, which 3 they picked, what they said, and whether a second test went better._
+What I learned: people trust the top of a list, so the top has to deserve it.
+
+The test has limits. Maya knows this business and my tester didn't, so it says more about layout than about whether she'd trust the numbers.
+
+_TODO: how many people tested it, and whether anyone tried the version after these changes._
 
 ## What I cut
 

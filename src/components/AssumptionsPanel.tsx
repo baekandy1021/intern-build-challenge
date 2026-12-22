@@ -15,7 +15,7 @@ export function AssumptionsPanel({ assumptions, strategy, onChange }: Props) {
   const changed = serialize(assumptions) !== "{}";
 
   return (
-    <details className="mb-5 border border-border bg-surface text-sm">
+    <details className="border border-border bg-surface text-sm">
       <summary className="cursor-pointer px-4 py-3 font-medium">
         Assumptions {changed && <span className="text-accent">(edited)</span>}
       </summary>

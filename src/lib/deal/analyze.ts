@@ -65,6 +65,13 @@ export function keyStats(x: ListingAnalysis, strategy: Strategy): KeyStat[] {
   ];
 }
 
+// The flags that matter for this strategy.
+export const flagsFor = (x: ListingAnalysis, strategy: Strategy): Flag[] =>
+  x.flags.filter((f) => !f.only || f.only === strategy);
+
+export const warningsFor = (x: ListingAnalysis, strategy: Strategy): Flag[] =>
+  flagsFor(x, strategy).filter((f) => f.level === "warning");
+
 // What to do about the asking price. null when the house can't be judged.
 export function offerText(x: ListingAnalysis, strategy: Strategy): string | null {
   const offer = x.offer[strategy];

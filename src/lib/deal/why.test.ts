@@ -26,7 +26,7 @@ it("room is exactly what brings the deal to zero, for every listing", () => {
 
 it("explains the room in rounded dollars", () => {
   const ash = all.find((x) => x.listing.id === "P023")!; // 74,800 profit / 0.92 = 81,304
-  expect(whyText(ash, "flip", A)).toBe("Could sell for about $81,000 less than expected before you lose money.");
+  expect(whyText(ash, "flip", A)).toBe("Can sell for about $81,000 less and still break even.");
 });
 
 it("says nothing about room for a house that already loses money", () => {

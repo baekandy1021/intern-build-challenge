@@ -75,4 +75,6 @@ export type RentalResult = {
 };
 
 export type FlagLevel = "warning" | "info";
-export type Flag = { level: FlagLevel; message: string };
+// `short` fits on a card; `message` explains it on the house page.
+// `only` marks a flag that matters to one strategy, such as sale price for flips.
+export type Flag = { level: FlagLevel; short: string; message: string; only?: Strategy };
