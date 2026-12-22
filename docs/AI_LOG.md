@@ -2,35 +2,38 @@
 
 ## Tools I used
 
-- **Claude Code** (Claude Opus models): planning, explaining the real estate math, writing the code, tests and docs, diagnosing deploy problems, and browser testing.
-- _TODO: add any other AI tool used, or delete this line._
+- **Claude Code** (Claude Opus models): explaining the real estate math, planning, writing the code, tests and drafts of these documents, fixing deploy problems, and testing in a browser.
 
 ## Three prompts that mattered
 
-1. **"explain to me the return math"**, then **"explain using easy english"**. I wanted to understand the formulas before any code existed. The worked example it produced became the test cases, and the plain wording became the wording in the app.
-2. **"include repairs and use those loan defaults... biggest part is maya is able to see different options and decide... is it better to get the math going first or have a design first"**. This settled the cap rate choice, the build order, and the focus on comparing options.
-3. **"build everything and come back to me when youre done"**. This produced the comparison table, filters, editable assumptions and first drafts of these documents.
+1. **"explain to me the return math"**, then **"explain using easy english"**. I wanted to understand the formulas before any code existed. The worked example became the test cases, and the plain wording became the wording in the app.
+2. **"first i do want the design to stand out more than this generic look. come back to me with some options"**. I got three working mockups with real listings and picked paint chips, where deeper green means a stronger deal.
+3. **"they said its initally a lot of text and just looked at what was bolded... and picked off the top three options still"**. I gave the AI my user test results. It cut the text, made Flip or Rent a clear first choice, and changed what gets to be at the top of the list.
 
 ## Where the AI was wrong
 
-- **A bug in its own code.** It kept Flip/Rent both in the page's memory and in the URL. Opening a house in Rent mode and pressing Back could return to Flip. Type checks and unit tests all passed. It was found while reviewing how the pages connect, fixed by keeping the choice only in the URL, and confirmed in a real browser.
-- **Unclear setup instructions.** Its directions for finding the Supabase URL led to one ending in `/rest/v1/`, and loading the data failed when I ran it.
-- **Overstated checking.** It called the worked example "hand-checked" when the AI had done the working. The wording was corrected.
+- **It ranked risky houses first.** Its first design put the best numbers on top with a warning. My tester took the top three and skipped the warnings. Now those houses sit in their own group.
+- **Its own code had a bug that tests missed.** Opening a house in Rent mode and pressing Back could return to Flip. The AI found it while reviewing its code, fixed it, and added a browser check.
+- **It counted a flip problem against rentals.** "Check the sale price" was lowering rentals, which don't use the sale price. A new test failed and exposed it.
+- **It pushed an empty README.** A script wiped the file. The AI noticed the missing output and restored it from git.
+- **It overstated its checking.** It called the worked example "hand-checked" when the AI had done the working. The wording was corrected.
 
 ## How I verified the work
 
-- **44 automated tests.** Expected values were worked out line by line before the code was written. The loan payment is compared with standard mortgage tables.
-- **Every section of math on screen** is tested to add up to its total, for all 30 listings.
-- **A real browser at phone size** (run by the AI): starring, refreshing, comparing, filtering, editing assumptions, the sliders, and Back.
-- **The live site** was checked after each deploy.
-- _TODO: what you checked yourself. Suggested: redo P001 with a calculator using docs/MATH.md, and try the live app on your phone._
+- **44 automated tests.** Expected values were worked out before the code was written, and the loan payment is compared with standard mortgage tables.
+- **Tests on all 30 listings** check that the math on screen adds up, and that the offer price is exactly where the verdict changes.
+- **A phone-size browser test**, run by the AI on the live site after each major change.
+- **A user test** with someone who had no real estate experience.
+- _TODO: what you checked yourself._
 
 ## What I did without AI
 
-- Chose the track and Supabase, and decided that cap rate should include repairs.
+- Chose the track, Supabase and the paint chip design, and decided cap rate should include repairs.
+- Asked for the filters, tappable cards and fixed Flip/Rent bar.
 - Set up the Supabase and Vercel projects and their keys.
-- _TODO: in your own words, what you would not trust AI to do on a team, based on this._
+- Ran the user test.
+- _TODO: what you would not trust AI to do on a team._
 
 ## Full history
 
-_TODO: link or file path._
+_TODO: link, or "sent with my submission"._
