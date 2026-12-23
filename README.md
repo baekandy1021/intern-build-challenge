@@ -4,7 +4,7 @@ Helps Maya, a real estate investor, get from a week of listings to the 3 worth a
 
 **Live URL:** https://andy-baek-intern-build-challenge.vercel.app (no login)
 **Track:** 1, Investor Marketplace
-**Video walkthrough:** _TODO_
+**Video walkthrough:** https://youtu.be/42u41qqEt8M (3 min)
 
 ## The problem
 
