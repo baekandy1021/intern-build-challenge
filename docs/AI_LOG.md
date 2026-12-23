@@ -4,6 +4,8 @@
 
 - **Claude Code** (Claude Opus models): explaining the real estate math, planning, writing the code, tests and drafts of these documents, fixing deploy problems, and testing in a browser.
 
+**The video:** Claude Code helped write my video script, recorded the live app with a script, and edited the video and captions. The voice is mine. I said one number wrong, and the check against the screen caught it, so I re-recorded it.
+
 ## Three prompts that mattered
 
 1. **"explain to me the return math"**, then **"explain using easy english"**. I wanted to understand the formulas before any code existed. The worked example became the test cases, and the plain wording became the wording in the app.
